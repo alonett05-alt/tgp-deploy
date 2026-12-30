@@ -23,7 +23,7 @@
       --err-text: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 12px; padding-bottom: 84px; }
+    body { background: var(--bg); color: var(--text); padding: 12px; padding-bottom: 88px; }
 
     .top-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -57,11 +57,19 @@
     .shield-box {
       border: 1px solid #2563eb88; background: #09152c; border-radius: 12px; padding: 14px;
     }
-    .shield-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+    .shield-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .timer-chip {
       background: #231d07; color: #facc15; border: 1px solid #ca8a0488;
       border-radius: 8px; padding: 6px 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
+    .fury-bar {
+      margin-top: 10px; padding: 8px 10px; border-radius: 9px; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border);
+    }
+    .fury-bar.on { background: #3b1019; border-color: #ef444488; color: #fca5a5; }
+    .fury-bar.off { background: #083b2c; border-color: #10b98166; color: #6ee7b7; }
     .dur-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
     .dur-btn {
       padding: 9px 4px; border-radius: 8px; border: 1px solid var(--border);
@@ -81,6 +89,7 @@
       color: #fff; background: var(--accent); cursor: pointer;
     }
     .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn-green { background: var(--green); }
     .btn-red { background: var(--red); }
     .btn-ghost { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
@@ -114,6 +123,7 @@
       border-radius: 10px; padding: 10px; font-size: 12px; color: var(--muted);
       white-space: pre-wrap; max-height: 220px; overflow: auto;
     }
+    .chat-row { display: flex; gap: 8px; margin-top: 10px; }
 
     .tab-bar {
       position: fixed; left: 0; right: 0; bottom: 0;
@@ -137,7 +147,7 @@
     }
     .modal-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
     .toast {
-      position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%);
+      position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%);
       background: #0f172a; color: #fff; border: 1px solid #334155;
       padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0;
       pointer-events: none; transition: opacity .2s; z-index: 60;
@@ -169,6 +179,10 @@
           <div id="shieldText">Checking shield...</div>
           <div class="timer-chip" id="shieldTimer">--:--:--</div>
         </div>
+        <div class="fury-bar off" id="furyBar">
+          <span id="furyLabel">FURY: CHECKING...</span>
+          <span id="furyTimer">--:--:--</span>
+        </div>
         <div class="dur-grid" id="durGrid">
           <button class="dur-btn" data-dur="4h">4h</button>
           <button class="dur-btn" data-dur="8h">8h</button>
@@ -198,7 +212,7 @@
       <div class="panel-title">WAR & ACCOUNT PANELS</div>
       <div class="panel-grid">
         <button class="btn btn-ghost" data-cmd="status">Status</button>
-        <button class="btn btn-ghost" data-cmd="shield">Shield</button>
+        <button class="btn btn-ghost" id="shieldPanelBtn" data-cmd="shield">Shield</button>
         <button class="btn btn-ghost" data-cmd="troops">Troops</button>
       </div>
       <div class="log-box" id="panelOutput">Ready.</div>
@@ -208,13 +222,16 @@
   <!-- REIN TAB -->
   <div id="tab-rein" class="panel" style="display:none;">
     <div class="panel-head">
-      <div class="panel-title">REINFORCE</div>
+      <div class="panel-title">SELECT GUILD MEMBER</div>
       <button class="btn" id="reinAllBtn">Rein All</button>
     </div>
-    <input class="field" id="reinTargetInput" placeholder="Enter IGG ID or player name" />
+    <select id="reinMemberSelect">
+      <option value="">-- Select guild member --</option>
+    </select>
     <div class="modal-row">
       <button class="btn" id="reinSendBtn">Send Rein</button>
     </div>
+    <div class="log-box" id="reinOutput">Select a member to reinforce.</div>
   </div>
 
   <!-- MEMBERS TAB -->
@@ -233,12 +250,16 @@
       <button class="btn" id="refreshChatBtn">Refresh</button>
     </div>
     <div class="log-box" id="chatBox">No chat loaded.</div>
+    <div class="chat-row">
+      <input class="field" id="chatInput" placeholder="Write message for guild chat..." />
+      <button class="btn" id="sendChatBtn" style="background:var(--warn);color:#09101f;">Send</button>
+    </div>
   </div>
 
   <!-- CMD TAB -->
   <div id="tab-cmd" class="panel" style="display:none;">
     <div class="panel-title">COMMANDS</div>
-    <div style="margin-top:10px;display:flex;gap:8px;">
+    <div class="chat-row">
       <input class="field" id="cmdInput" placeholder="Type bot command..." />
       <button class="btn" id="sendCmdBtn">Send</button>
     </div>
@@ -276,6 +297,7 @@
     let bridgeUrl = (localStorage.getItem(STORAGE_KEY) || DEFAULT_URL).replace(/\/+$/, '');
     let currentAccount = 'aman_fill';
     let selectedDuration = '24h';
+    let furyActive = false;
 
     const $ = (id) => document.getElementById(id);
     const toast = (msg) => {
@@ -288,6 +310,14 @@
 
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function fmtSec(sec) {
+      const n = Math.max(0, parseInt(sec || 0, 10) || 0);
+      const h = String(Math.floor(n / 3600)).padStart(2, '0');
+      const m = String(Math.floor((n % 3600) / 60)).padStart(2, '0');
+      const s = String(n % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
     }
 
     function setOnline(ok) {
@@ -306,6 +336,15 @@
         setOnline(false);
         return false;
       }
+    }
+
+    function applyFuryState(active, remSec) {
+      furyActive = Boolean(active) || (Number(remSec) > 0);
+      const bar = $('furyBar');
+      bar.className = 'fury-bar ' + (furyActive ? 'on' : 'off');
+      $('furyLabel').textContent = furyActive ? 'FURY: ON (SHIELD BLOCKED)' : 'FURY: OFF (SHIELD READY)';
+      $('furyTimer').textContent = furyActive ? fmtSec(remSec) : '00:00:00';
+      $('shieldPanelBtn').disabled = furyActive;
     }
 
     function isMemberOnline(m) {
@@ -332,19 +371,37 @@
       return hr < 24 ? `${hr}h ago` : `${Math.floor(hr / 24)}d ago`;
     }
 
+    function populateReinSelect(list) {
+      const sel = $('reinMemberSelect');
+      const prev = sel.value;
+      const opts = ['<option value="">-- Select guild member --</option>'];
+      list.forEach((m) => {
+        const name = m.name || m.nick || 'Unknown';
+        const igg = m.igg_id || m.iggid || m.igg || '';
+        if (!igg) return;
+        opts.push(`<option value="${escapeHtml(igg)}">${escapeHtml(name)} (${escapeHtml(igg)})</option>`);
+      });
+      sel.innerHTML = opts.join('');
+      if (prev) sel.value = prev;
+    }
+
     function renderMembers(list) {
       const container = $('membersList');
       $('memberCount').textContent = list.length;
+      populateReinSelect(list);
+
       if (!list.length) {
         container.innerHTML = '<div class="empty-box">No members found.</div>';
         return;
       }
+
       const sorted = [...list].sort((a, b) => {
         const rA = parseInt(String(a.rank || '0').replace(/\D/g, ''), 10) || 0;
         const rB = parseInt(String(b.rank || '0').replace(/\D/g, ''), 10) || 0;
         if (rB !== rA) return rB - rA;
         return String(a.name || '').localeCompare(String(b.name || ''));
       });
+
       container.innerHTML = sorted.map((m) => {
         const on = isMemberOnline(m);
         const name = m.name || m.nick || 'Unknown';
@@ -368,6 +425,7 @@
           </div>
         `;
       }).join('');
+
       container.querySelectorAll('.igg-chip').forEach((chip) => {
         chip.addEventListener('click', () => {
           const igg = chip.dataset.igg;
@@ -395,6 +453,13 @@
     }
 
     async function sendCommand(cmd, outId = 'panelOutput') {
+      if (!cmd) return;
+      if (cmd.toLowerCase().startsWith('shield') && furyActive) {
+        const msg = 'Fury is ON — shield blocked until Fury is OFF.';
+        $(outId).textContent = msg;
+        toast(msg);
+        return;
+      }
       try {
         const r = await fetch(`${bridgeUrl}/api/${encodeURIComponent(currentAccount)}/command?key=war`, {
           method: 'POST',
@@ -412,15 +477,16 @@
 
     window.sendRein = (igg) => {
       if (!igg || igg === 'N/A') return;
-      sendCommand(`rein ${igg}`, 'panelOutput');
+      sendCommand(`rein ${igg}`, 'reinOutput');
     };
 
     async function loadShield() {
       try {
         const r = await fetch(`${bridgeUrl}/api/${encodeURIComponent(currentAccount)}/shield?key=war`, { cache: 'no-store' });
         const d = await r.json();
-        $('shieldText').textContent = d.text || d.status || 'Shield info loaded';
+                $('shieldText').textContent = d.text || d.status || 'Shield info loaded';
         $('shieldTimer').textContent = d.remaining || d.timer || '--:--:--';
+        applyFuryState(d.fury_active ?? d.fury ?? d.frenzy_active, d.fury_remaining_sec ?? d.fury_remaining ?? 0);
       } catch {
         $('shieldText').textContent = 'Checking shield...';
       }
@@ -441,6 +507,21 @@
       } catch {}
     }
 
+    async function loadChat() {
+      try {
+        const r = await fetch(`${bridgeUrl}/api/${encodeURIComponent(currentAccount)}/chat?key=war`, { cache: 'no-store' });
+        const data = await r.json().catch(() => null);
+        if (data && Array.isArray(data.messages)) {
+          $('chatBox').textContent = data.messages.slice(-15).map((m) => `${m.sender || 'GC'}: ${m.text || ''}`).join('\n') || 'No messages.';
+          return;
+        }
+        const txt = await r.text();
+        $('chatBox').textContent = txt || 'No messages.';
+      } catch {
+        $('chatBox').textContent = 'Failed to load chat.';
+      }
+    }
+
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
@@ -450,7 +531,9 @@
           $(`tab-${id}`).style.display = id === t ? 'block' : 'none';
         });
         if (t === 'members') loadMembers();
+        if (t === 'rein') loadMembers();
         if (t === 'home') { checkHealth(); loadShield(); }
+        if (t === 'chat') loadChat();
       });
     });
 
@@ -477,9 +560,35 @@
     $('refreshShieldBtn').addEventListener('click', loadShield);
     $('reloadAccBtn').addEventListener('click', loadAccounts);
     $('refreshMembersBtn').addEventListener('click', loadMembers);
-    $('reinSendBtn').addEventListener('click', () => sendRein($('reinTargetInput').value.trim()));
-    $('reinAllBtn').addEventListener('click', () => sendCommand('rein all', 'panelOutput'));
-        (async () => {
+    $('refreshChatBtn').addEventListener('click', loadChat);
+    $('reinSendBtn').addEventListener('click', () => sendRein($('reinMemberSelect').value));
+    $('reinAllBtn').addEventListener('click', () => sendCommand('rein all', 'reinOutput'));
+    $('sendCmdBtn').addEventListener('click', () => sendCommand($('cmdInput').value.trim(), 'cmdOutput'));
+    $('sendChatBtn').addEventListener('click', async () => {
+      const msg = $('chatInput').value.trim();
+      if (!msg) return;
+      await sendCommand(`gc ${msg}`, 'chatBox');
+      $('chatInput').value = '';
+      setTimeout(loadChat, 600);
+    });
+
+    $('openSettingsBtn').addEventListener('click', () => {
+      $('bridgeInput').value = bridgeUrl;
+      $('settingsModal').classList.add('open');
+    });
+    $('cancelSettingsBtn').addEventListener('click', () => $('settingsModal').classList.remove('open'));
+    $('saveSettingsBtn').addEventListener('click', async () => {
+      const val = $('bridgeInput').value.trim().replace(/\/+$/, '');
+      if (!val) return;
+      bridgeUrl = val;
+      localStorage.setItem(STORAGE_KEY, bridgeUrl);
+      $('settingsModal').classList.remove('open');
+      await checkHealth();
+      await loadAccounts();
+      await loadShield();
+    });
+
+    (async () => {
       await checkHealth();
       await loadAccounts();
       await loadShield();
