@@ -2,1006 +2,488 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rally Alert Control Panel</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #050914;
-      --card: rgba(15, 23, 42, 0.92);
-      --card-inner: rgba(8, 13, 26, 0.85);
-      --border: #1e2f4f;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --gold: #facc15;
-      --gold-dim: rgba(250, 204, 21, 0.14);
-      --blue: #2563eb;
+      --bg: #070d1b;
+      --card: #0c162b;
+      --card-2: #12213f;
+      --border: #1e325c;
+      --text: #eef4ff;
+      --muted: #8ea4c8;
+      --accent: #2563eb;
       --green: #16a34a;
       --red: #dc2626;
+      --warn: #eab308;
+      --ok-bg: #083b2c;
+      --ok-text: #34d399;
+      --err-bg: #3b1019;
+      --err-text: #f87171;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      background: radial-gradient(circle at top, #0f1c3a 0%, #050914 55%);
-      color: var(--text);
-      padding-bottom: 88px;
-      min-height: 100vh;
-    }
-    .container { max-width: 500px; margin: 0 auto; padding: 12px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 12px; padding-bottom: 84px; }
 
-    body.is-busy .lockable {
-      opacity: 0.38 !important;
-      filter: brightness(0.55) grayscale(0.25) !important;
-      pointer-events: none !important;
-      transition: all 0.22s ease;
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 12px;
     }
-    .busy-bar {
-      display: none; position: sticky; top: 0; z-index: 80;
-      background: linear-gradient(90deg, #1d4ed8, #2563eb, #1d4ed8);
-      color: #fff; font-size: 12px; font-weight: 800; padding: 9px 12px;
-      align-items: center; justify-content: center; gap: 8px;
-      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45);
-      border-bottom: 1px solid rgba(147, 197, 253, 0.35);
-    }
-    .busy-bar.show { display: flex; }
-    .spinner {
-      width: 14px; height: 14px;
-      border: 2.5px solid rgba(255,255,255,0.3);
-      border-top-color: #fff; border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .header {
-      background: linear-gradient(135deg, rgba(23, 37, 84, 0.9), rgba(15, 23, 42, 0.95));
-      border: 1px solid #2b4580; border-radius: 16px;
-      padding: 13px 14px; display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
-    .h-title { font-size: 17px; font-weight: 900; color: var(--gold); letter-spacing: 0.3px; }
-    .h-sub { font-size: 11px; color: #93c5fd; font-weight: 600; margin-top: 2px; }
-    .h-right { display: flex; gap: 8px; align-items: center; }
+    .acc-title { font-size: 16px; font-weight: 700; }
+    .acc-sub { font-size: 11px; letter-spacing: .06em; color: var(--muted); margin-top: 2px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
     .icon-btn {
-      background: #1e293b; border: 1px solid #334155; color: var(--text);
-      width: 35px; height: 35px; border-radius: 10px; font-size: 16px; cursor: pointer;
+      width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 17px; cursor: pointer;
     }
-    .badge {
-      font-size: 10px; font-weight: 900; padding: 5px 10px; border-radius: 999px;
-      background: #7f1d1d; color: #fca5a5; letter-spacing: 0.5px;
+    .status-pill {
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid transparent;
     }
-    .badge.online { background: rgba(6, 78, 59, 0.95); color: #6ee7b7; border: 1px solid #10b981; }
+    .status-pill.online { background: var(--ok-bg); color: var(--ok-text); border-color: #10b98166; }
+    .status-pill.offline { background: var(--err-bg); color: var(--err-text); border-color: #ef444466; }
 
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 13px; margin-bottom: 12px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); transition: all 0.22s ease;
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 12px;
     }
-    .card-title {
-      font-size: 11px; font-weight: 800; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 0.7px;
-      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
     }
+    .panel-title { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
 
     .shield-box {
-      background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
-      border: 1px solid #3b82f6; box-shadow: 0 8px 24px rgba(37, 99, 235, 0.18);
+      border: 1px solid #2563eb88; background: #09152c; border-radius: 12px; padding: 14px;
     }
-    .shield-text {
-      font-size: 14px; font-weight: 700; color: #4ade80;
-      background: var(--card-inner); padding: 11px 12px; border-radius: 12px;
-      border: 1px solid rgba(59, 130, 246, 0.3); margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    .shield-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+    .timer-chip {
+      background: #231d07; color: #facc15; border: 1px solid #ca8a0488;
+      border-radius: 8px; padding: 6px 12px; font-weight: 700; font-variant-numeric: tabular-nums;
     }
-    .shield-timer {
-      font-size: 15px; font-weight: 900; color: var(--gold);
-      font-variant-numeric: tabular-nums; background: var(--gold-dim);
-      padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(250, 204, 21, 0.35);
-      white-space: nowrap;
+    .dur-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+    .dur-btn {
+      padding: 9px 4px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
     }
-    .shield-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .s-btn {
-      background: #1e293b; border: 1px solid #334155; color: #fff;
-      padding: 9px 4px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .s-btn.hl { background: linear-gradient(135deg, #1d4ed8, #2563eb); border-color: #60a5fa; }
+    .dur-btn.active { background: var(--accent); border-color: #60a5fa; }
 
-    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .stat-tile { background: var(--card-inner); border: 1px solid #1e293b; border-radius: 12px; padding: 10px 11px; }
-    .st-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .st-val { font-size: 16px; color: #f8fafc; font-weight: 900; margin-top: 2px; }
-    .troop-pill {
-      background: var(--card-inner); border: 1px solid #243559; border-radius: 11px;
-      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px;
+    select, input.field {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px;
     }
-    .tp-name { font-size: 13px; font-weight: 700; color: #e2e8f0; }
-    .tp-cnt { font-size: 13px; font-weight: 800; color: var(--gold); text-align: right; }
+    .ctrl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .panel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
 
-    .march-item {
-      background: var(--card-inner); border: 1px solid #243559; border-radius: 12px;
-      padding: 10px 11px; margin-bottom: 8px;
-    }
-    .rally-card {
-      background: linear-gradient(135deg, rgba(127, 29, 29, 0.35), rgba(15, 23, 42, 0.95));
-      border: 1px solid #ef4444;
-      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.18);
-    }
-    .progress-wrap {
-      width: 100%; height: 6px; background: rgba(255,255,255,0.08);
-      border-radius: 999px; overflow: hidden; margin: 6px 0 9px;
-    }
-    .progress-fill {
-      height: 100%; border-radius: 999px;
-      background: linear-gradient(90deg, #facc15, #f97316);
-      transition: width 0.9s linear;
-    }
-    .progress-fill.ret { background: linear-gradient(90deg, #22c55e, #4ade80); }
-    .progress-fill.rally { background: linear-gradient(90deg, #ef4444, #f97316); }
-    .march-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .march-dir {
-      font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 6px;
-      display: inline-flex; align-items: center; gap: 4px;
-    }
-    .dir-out { background: rgba(234, 179, 8, 0.16); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.35); }
-    .dir-ret { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); }
-    .dir-rally { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
-    .march-timer {
-      font-size: 13px; font-weight: 900; color: var(--gold);
-      font-variant-numeric: tabular-nums;
-      background: rgba(250, 204, 21, 0.14);
-      padding: 2px 7px; border-radius: 6px;
-      border: 1px solid rgba(250, 204, 21, 0.35);
-    }
-    .march-info { font-size: 12px; color: #e2e8f0; line-height: 1.45; margin-bottom: 4px; }
-    .wings-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .w-btn {
-      background: #172554; border: 1px solid #3b82f6; color: #93c5fd;
-      padding: 7px 4px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .w-btn.fast { background: #14532d; border-color: #22c55e; color: #86efac; }
-
-    select, input {
-      width: 100%; background: var(--card-inner); color: var(--text);
-      border: 1px solid #334155; border-radius: 11px; padding: 11px 12px; font-size: 14px; outline: none;
-    }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .btn {
-      border: none; border-radius: 11px; padding: 11px 8px; font-size: 13px; font-weight: 800;
-      color: #fff; cursor: pointer; transition: transform 0.1s ease;
+      border: none; border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 700;
+      color: #fff; background: var(--accent); cursor: pointer;
     }
-    .btn:active { transform: scale(0.97); }
-    .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
-    .btn-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
-    .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
-    .btn-gold { background: linear-gradient(135deg, #facc15, #eab308); color: #050914; }
-    .btn-dark { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
-    .mini-btn {
-      background: #2563eb; color: #fff; border: none; border-radius: 7px;
-      padding: 5px 11px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
+    .btn:active { transform: scale(.98); }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-ghost { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
 
-    .log-box {
-      background: #040710; border: 1px solid #1e293b; border-radius: 12px;
-      padding: 8px; max-height: 220px; overflow-y: auto; font-size: 13px; line-height: 1.5;
+    .member-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; margin-bottom: 8px;
     }
-    .log-item {
-      padding: 8px 10px; margin-bottom: 6px; border-radius: 9px;
-      background: #0f172a; border-left: 3px solid #3b82f6;
-      white-space: pre-wrap; word-break: break-word;
-    }
-    .log-item.reply { border-left-color: #22c55e; color: #dcfce7; }
-    .log-item.err { border-left-color: #ef4444; color: #fecaca; }
-    .log-time { font-size: 10px; color: #64748b; display: block; margin-bottom: 2px; font-weight: 700; }
-
-    .member-row {
-      background: var(--card-inner); border: 1px solid #1e293b; border-radius: 11px;
-      padding: 10px 11px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px;
-    }
-    .mem-name { font-size: 13px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; }
-    .mem-sub { font-size: 11px; color: var(--muted); margin-top: 2px; padding-left: 15px; }
-    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; flex-shrink: 0; }
-    .dot-on { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
-    .dot-off { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
-    .dot-unk { background: #64748b; }
+    .member-left { min-width: 0; flex: 1; }
+    .member-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .dot.on { background: #22c55e; box-shadow: 0 0 8px #22c55e99; }
+    .dot.off { background: #ef4444; box-shadow: 0 0 6px #ef444477; }
+    .member-name { font-size: 14px; font-weight: 700; }
     .rank-badge {
-      font-size: 10px; font-weight: 800; color: var(--gold);
-      background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.35);
-      padding: 1px 6px; border-radius: 6px; margin-left: 6px;
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+      background: #2b2108; color: #facc15; border: 1px solid #eab30866;
+    }
+    .member-meta {
+      margin-top: 5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 12px; color: var(--muted);
+    }
+    .igg-chip {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+      padding: 2px 7px; color: var(--text); font-variant-numeric: tabular-nums; cursor: pointer;
+    }
+    .empty-box { text-align: center; padding: 22px 12px; color: var(--muted); font-size: 13px; }
+    .log-box {
+      margin-top: 10px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; font-size: 12px; color: var(--muted);
+      white-space: pre-wrap; max-height: 220px; overflow: auto;
     }
 
-    .tier-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 10px 0; }
-    .t-tab {
-      background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
-      padding: 8px 0; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer;
+    .tab-bar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: var(--card); border-top: 1px solid var(--border); padding: 6px; gap: 4px;
     }
-    .t-tab.active { background: var(--gold); color: #050914; border-color: var(--gold); }
-    .ts-card { background: var(--card-inner); border: 1px solid #1e293b; border-radius: 12px; padding: 11px; margin-bottom: 8px; }
-    .ts-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 8px; }
-    input[type="range"] {
-      width: 100%; height: 28px; padding: 0; border: none; background: transparent;
-      accent-color: var(--gold); touch-action: pan-x; cursor: pointer;
+    .tab-btn {
+      background: transparent; border: none; color: var(--muted); padding: 9px 4px;
+      border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .boost-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
-    .boost-btn { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 8px 4px; border-radius: 9px; font-size: 12px; font-weight: 800; }
-    .boost-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
-    .summary-chip {
-      background: var(--card-inner); border: 1px solid #243559; border-radius: 9px;
-      padding: 8px 10px; font-size: 12px; color: #cbd5e1; margin-bottom: 10px; min-height: 36px;
-    }
+    .tab-btn.active { background: var(--warn); color: #09101f; }
 
-    .tab-page { display: none; }
-    .tab-page.active { display: block; }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(11, 18, 34, 0.96); backdrop-filter: blur(10px);
-      border-top: 1px solid #1e2f4f;
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-      z-index: 70;
+    .modal-backdrop {
+      position: fixed; inset: 0; background: #000b; display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
-    .nav-btn { background: transparent; border: none; color: var(--muted); font-size: 11px; font-weight: 800; padding: 9px 2px; border-radius: 10px; }
-    .nav-btn.active { background: var(--gold); color: #050914; }
-
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 99; align-items: center; justify-content: center; padding: 16px; }
-    .modal-bg.open { display: flex; }
+    .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 440px; max-height: 82vh; overflow-y: auto;
-      background: #0f172a; border: 1px solid #2b4580; border-radius: 18px; padding: 16px;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+      width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
     }
+    .modal-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .toast {
+      position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%);
+      background: #0f172a; color: #fff; border: 1px solid #334155;
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0;
+      pointer-events: none; transition: opacity .2s; z-index: 60;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-<div class="busy-bar" id="busyBar">
-  <span class="spinner"></span>
-  <span id="busyText">Running command... please wait</span>
-</div>
-
-<div class="container">
-  <div class="header">
+  <div class="top-bar">
     <div>
-      <div class="h-title" id="activeAccLabel">Loading...</div>
-      <div class="h-sub" id="connSubLabel">Connecting to bridge...</div>
+      <div class="acc-title" id="accTitle">aman_fill</div>
+      <div class="acc-sub" id="connSub">CHECKING...</div>
     </div>
-    <div class="h-right">
-      <button class="icon-btn lockable" onclick="openSettings()">⚙</button>
-      <div class="badge" id="statusBadge">OFFLINE</div>
-    </div>
-  </div>
-
-  <!-- TAB 1: HOME -->
-  <div id="tab-home" class="tab-page active">
-    <div class="card shield-box">
-      <div class="card-title">
-        <span>🛡️ LIVE SHIELD</span>
-        <button class="mini-btn lockable" onclick="checkLiveShield(true)">Refresh</button>
-      </div>
-      <div class="shield-text">
-        <span id="liveShieldText">Checking shield...</span>
-        <span class="shield-timer" id="shieldTimer">--:--:--</span>
-      </div>
-      <div class="shield-row lockable">
-        <button class="s-btn" onclick="changeShield('4h')">4h</button>
-        <button class="s-btn" onclick="changeShield('8h')">8h</button>
-        <button class="s-btn hl" onclick="changeShield('24h')">24h</button>
-        <button class="s-btn" onclick="changeShield('3d')">3d</button>
-        <button class="s-btn" onclick="changeShield('7d')">7d</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>SELECT ACCOUNT</span>
-        <button class="mini-btn lockable" onclick="checkHealthAndAccounts()">Reload</button>
-      </div>
-      <select id="accountSelect" class="lockable" onchange="onAccountChange()"></select>
-      <div class="grid-3 lockable" style="margin-top:10px;">
-        <button class="btn btn-green" onclick="sendCmd('#start')">Start</button>
-        <button class="btn btn-red" onclick="sendCmd('#stop')">Stop</button>
-        <button class="btn btn-blue" onclick="sendCmd('#restart')">Restart</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">WAR & ACCOUNT PANELS</div>
-      <div class="grid-3 lockable">
-        <button class="btn btn-dark" onclick="openPanel('Status & RSS', '#status')">Status</button>
-        <button class="btn btn-dark" onclick="openPanel('Shield Info', '#shield')">Shield</button>
-        <button class="btn btn-dark" onclick="openPanel('Troops Summary', '#troops')">Troops</button>
-        <button class="btn btn-dark" onclick="openPanel('Active Marches', '#marches')">Marches</button>
-        <button class="btn btn-dark" onclick="openPanel('Recall Marches', '#recall')">Recall</button>
-        <button class="btn btn-dark" onclick="openPanel('Heal & Infirmary', '#heal')">Heal</button>
-        <button class="btn btn-dark" onclick="sendCmd('#askheal')">Ask Heal</button>
-        <button class="btn btn-dark" onclick="openPanel('Bot Position', '#pos')">Position</button>
-        <button class="btn btn-gold" onclick="goRein()">Rein</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>⚔️ LIVE RALLY, MARCHES & 🪽 WINGS</span>
-        <button class="mini-btn lockable" onclick="refreshHomeMarches()">Refresh</button>
-      </div>
-      <div id="homeMarchesBox">
-        <div class="log-item">Tap <b>Refresh</b> to see live outgoing, returning, and rally/rein marches.</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>LIVE RESPONSE LOG</span>
-        <button class="mini-btn" style="background:#334155;" onclick="clearLog()">Clear</button>
-      </div>
-      <div class="log-box" id="logBox">
-        <div class="log-item">Ready. Controls dim automatically while a command is running.</div>
-      </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="openSettingsBtn" title="Bridge Settings">⚙</button>
+      <span class="status-pill offline" id="statusPill">OFFLINE</span>
     </div>
   </div>
 
-  <!-- TAB 2: REIN (T1 - T5) -->
-  <div id="tab-rein" class="tab-page">
-    <div class="card">
-      <div class="card-title">
-        <span>REINFORCE MEMBER (T1–T5)</span>
-        <button class="mini-btn lockable" onclick="loadGuildMembers(1)">Sync Members</button>
+  <!-- HOME TAB -->
+  <div id="tab-home">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">LIVE SHIELD</div>
+        <button class="btn" id="refreshShieldBtn">Refresh</button>
       </div>
-      <select id="reinMemberSelect" onchange="onReinMemberPick()" style="margin-bottom:8px;">
-        <option value="">-- Select guild member --</option>
+      <div class="shield-box">
+        <div class="shield-row">
+          <div id="shieldText">Checking shield...</div>
+          <div class="timer-chip" id="shieldTimer">--:--:--</div>
+        </div>
+        <div class="dur-grid" id="durGrid">
+          <button class="dur-btn" data-dur="4h">4h</button>
+          <button class="dur-btn" data-dur="8h">8h</button>
+          <button class="dur-btn active" data-dur="24h">24h</button>
+          <button class="dur-btn" data-dur="3d">3d</button>
+          <button class="dur-btn" data-dur="7d">7d</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">SELECT ACCOUNT</div>
+        <button class="btn" id="reloadAccBtn">Reload</button>
+      </div>
+      <select id="accountSelect">
+        <option value="aman_fill">aman_fill</option>
       </select>
-      <input id="reinTarget" type="text" placeholder="Or type player name manually" style="margin-bottom:8px;" />
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:12px; color:var(--muted); font-weight:700;">Base March Size:</span>
-        <input id="baseMarch" type="number" value="200000" oninput="updateMarchCap()" style="width:140px; text-align:right;" />
+      <div class="ctrl-grid">
+        <button class="btn btn-green" id="startBtn">Start</button>
+        <button class="btn btn-red" id="stopBtn">Stop</button>
+        <button class="btn" id="restartBtn">Restart</button>
       </div>
-      <div class="boost-row">
-        <button class="boost-btn active" onclick="setBoost(0, this)">No Boost</button>
-        <button class="boost-btn" onclick="setBoost(20, this)">+20%</button>
-        <button class="boost-btn" onclick="setBoost(50, this)">+50%</button>
-      </div>
-      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:800; margin-bottom:6px;">
-        <span>Selected: <span id="selTotal" style="color:#4ade80;">0</span></span>
-        <span>Max: <span id="maxCapText" style="color:var(--gold);">200,000</span></span>
-      </div>
+    </div>
 
-      <div class="tier-tabs">
-        <button class="t-tab" onclick="selectTier('t1', this)">T1</button>
-        <button class="t-tab" onclick="selectTier('t2', this)">T2</button>
-        <button class="t-tab" onclick="selectTier('t3', this)">T3</button>
-        <button class="t-tab active" onclick="selectTier('t4', this)">T4</button>
-        <button class="t-tab" onclick="selectTier('t5', this)">T5</button>
+    <div class="panel">
+      <div class="panel-title">WAR & ACCOUNT PANELS</div>
+      <div class="panel-grid">
+        <button class="btn btn-ghost" data-cmd="status">Status</button>
+        <button class="btn btn-ghost" data-cmd="shield">Shield</button>
+        <button class="btn btn-ghost" data-cmd="troops">Troops</button>
       </div>
+      <div class="log-box" id="panelOutput">Ready.</div>
+    </div>
+  </div>
 
-      <div id="sliderContainer"></div>
-      <div class="summary-chip" id="deploySummary">No troops selected yet.</div>
+  <!-- REIN TAB -->
+  <div id="tab-rein" class="panel" style="display:none;">
+    <div class="panel-head">
+      <div class="panel-title">REINFORCE</div>
+      <button class="btn" id="reinAllBtn">Rein All</button>
+    </div>
+    <input class="field" id="reinTargetInput" placeholder="Enter IGG ID or player name" />
+    <div class="modal-row">
+      <button class="btn" id="reinSendBtn">Send Rein</button>
+    </div>
+  </div>
 
-      <div class="lockable" style="display:flex; gap:8px;">
-        <button class="btn btn-dark" style="width:32%;" onclick="resetAllTroops()">Reset</button>
-        <button class="btn btn-gold" style="flex:1;" onclick="sendReinforce()">Send Reinforce</button>
+  <!-- MEMBERS TAB -->
+  <div id="tab-members" class="panel" style="display:none;">
+    <div class="panel-head">
+      <div class="panel-title">GUILD MEMBERS (<span id="memberCount">0</span>)</div>
+      <button class="btn" id="refreshMembersBtn">Refresh</button>
+    </div>
+    <div id="membersList"><div class="empty-box">Tap Refresh or open Members.</div></div>
+  </div>
+
+  <!-- CHAT TAB -->
+  <div id="tab-chat" class="panel" style="display:none;">
+    <div class="panel-head">
+      <div class="panel-title">GUILD CHAT</div>
+      <button class="btn" id="refreshChatBtn">Refresh</button>
+    </div>
+    <div class="log-box" id="chatBox">No chat loaded.</div>
+  </div>
+
+  <!-- CMD TAB -->
+  <div id="tab-cmd" class="panel" style="display:none;">
+    <div class="panel-title">COMMANDS</div>
+    <div style="margin-top:10px;display:flex;gap:8px;">
+      <input class="field" id="cmdInput" placeholder="Type bot command..." />
+      <button class="btn" id="sendCmdBtn">Send</button>
+    </div>
+    <div class="log-box" id="cmdOutput">Command output will appear here.</div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div style="font-weight:700;font-size:15px;">Bridge Server Settings</div>
+      <p style="font-size:12px;color:var(--muted);margin-top:4px;">Paste your active Cloudflare tunnel URL (no trailing slash).</p>
+      <input class="field" id="bridgeInput" type="url" style="margin-top:10px;" />
+      <div class="modal-row">
+        <button class="btn btn-ghost" id="cancelSettingsBtn">Cancel</button>
+        <button class="btn" id="saveSettingsBtn">Save & Connect</button>
       </div>
     </div>
   </div>
 
-  <!-- TAB 3: MEMBERS -->
-  <div id="tab-members" class="tab-page">
-    <div class="card">
-      <div class="card-title">
-        <span>GUILD MEMBERS</span>
-        <button class="mini-btn lockable" onclick="loadGuildMembers(1)">Refresh</button>
-      </div>
-      <div id="membersList" style="max-height:420px; overflow-y:auto;">
-        <div class="log-item">Tap Refresh to load guild members.</div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-title">
-        <span>🔄 NAME CHANGES / JOIN & LEAVE</span>
-        <button class="mini-btn" style="background:#334155;" onclick="clearNameLog()">Clear</button>
-      </div>
-      <div class="log-box" id="nameChangeLog" style="max-height:200px;">
-        <div class="log-item">Tap Refresh above to track joined, left, or renamed members by IGG ID.</div>
-      </div>
-    </div>
+  <div class="toast" id="toast"></div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="home">Home</button>
+    <button class="tab-btn" data-tab="rein">Rein</button>
+    <button class="tab-btn" data-tab="members">Members</button>
+    <button class="tab-btn" data-tab="chat">Chat</button>
+    <button class="tab-btn" data-tab="cmd">Cmd</button>
   </div>
 
-  <!-- TAB 4: CHAT -->
-  <div id="tab-chat" class="tab-page">
-    <div class="card">
-      <div class="card-title">
-        <span>GUILD CHAT</span>
-        <button class="mini-btn lockable" onclick="loadGuildChat()">Refresh</button>
-      </div>
-      <div class="log-box" id="chatLog" style="height:260px; max-height:260px;">
-        <div class="log-item">Send messages to Guild Chat using the box below (#gc).</div>
-      </div>
-      <div class="lockable" style="display:flex; gap:8px; margin-top:10px;">
-                <input id="chatInput" type="text" placeholder="Write message for guild chat..." />
-        <button class="btn btn-gold" style="padding:10px 16px;" onclick="sendGuildChat()">Send</button>
-      </div>
-    </div>
-  </div>
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
 
-  <!-- TAB 5: CMD -->
-  <div id="tab-cmd" class="tab-page">
-    <div class="card">
-      <div class="card-title">CUSTOM COMMAND</div>
-      <input id="customCmdInput" type="text" placeholder="e.g. #shield 24h or #status" />
-      <button class="btn btn-blue lockable" style="width:100%; margin-top:10px;" onclick="runCustomCmd()">Run Command</button>
-    </div>
-  </div>
-</div>
+    const STORAGE_KEY = 'rally_bridge_url';
+    const DEFAULT_URL = 'https://evaluate-ken-arts-postposted.trycloudflare.com';
+    let bridgeUrl = (localStorage.getItem(STORAGE_KEY) || DEFAULT_URL).replace(/\/+$/, '');
+    let currentAccount = 'aman_fill';
+    let selectedDuration = '24h';
 
-<div class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('home', this)">Home</button>
-  <button class="nav-btn" onclick="switchTab('rein', this)">Rein</button>
-  <button class="nav-btn" onclick="switchTab('members', this)">Members</button>
-  <button class="nav-btn" onclick="switchTab('chat', this)">Chat</button>
-  <button class="nav-btn" onclick="switchTab('cmd', this)">Cmd</button>
-</div>
+    const $ = (id) => document.getElementById(id);
+    const toast = (msg) => {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    };
 
-<div class="modal-bg" id="detailModal">
-  <div class="modal">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 id="detailTitle" style="color:var(--gold);">Details</h3>
-      <button class="mini-btn" style="background:#334155;" onclick="closePanel()">Close</button>
-    </div>
-    <div id="detailBody"><div class="log-item">Loading...</div></div>
-  </div>
-</div>
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
 
-<div class="modal-bg" id="settingsModal">
-  <div class="modal">
-    <h3 style="margin-bottom:6px;">Bridge Server Settings</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Paste your active Cloudflare tunnel URL (no trailing slash).</p>
-    <input id="bridgeUrlInput" type="text" placeholder="https://xxxx.trycloudflare.com" />
-    <div style="display:flex; gap:8px; margin-top:12px;">
-      <button class="btn btn-dark" style="flex:1;" onclick="closeSettings()">Cancel</button>
-      <button class="btn btn-blue" style="flex:1;" onclick="saveSettings()">Save & Connect</button>
-    </div>
-  </div>
-</div>
+    function setOnline(ok) {
+      const pill = $('statusPill');
+      pill.textContent = ok ? 'ONLINE' : 'OFFLINE';
+      pill.className = 'status-pill ' + (ok ? 'online' : 'offline');
+      $('connSub').textContent = ok ? 'LIVE CONNECTED' : 'BRIDGE OFFLINE';
+    }
 
-<script>
-  if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
-
-  const STORAGE_KEY = "tgp_bridge_url";
-  const MEM_STORE_KEY = "tgp_prev_members";
-  const NAME_LOG_KEY = "tgp_name_changes";
-  const API_KEY = "war";
-  let bridgeUrl = (localStorage.getItem(STORAGE_KEY) || "https://urban-sink-colony-prepaid.trycloudflare.com").replace(/\/+$/, "");
-  let currentAccount = "";
-  let boostPct = 0;
-  let activeTier = "t4";
-  let isBusy = false;
-  let shieldSecondsLeft = 0;
-  let activeMarches = [];
-
-  const troopState = {
-    t1inf: 0, t1rng: 0, t1cav: 0,
-    t2inf: 0, t2rng: 0, t2cav: 0,
-    t3inf: 0, t3rng: 0, t3cav: 0,
-    t4inf: 0, t4rng: 0, t4cav: 0,
-    t5inf: 0, t5rng: 0, t5cav: 0
-  };
-  const ownedTroops = {
-    t1inf: null, t1rng: null, t1cav: null,
-    t2inf: null, t2rng: null, t2cav: null,
-    t3inf: null, t3rng: null, t3cav: null,
-    t4inf: null, t4rng: null, t4cav: null,
-    t5inf: null, t5rng: null, t5cav: null
-  };
-
-  function setBusy(state, label = "Running command... please wait") {
-    isBusy = state;
-    document.body.classList.toggle("is-busy", state);
-    document.getElementById("busyText").textContent = label;
-    document.getElementById("busyBar").classList.toggle("show", state);
-  }
-
-  function cleanReply(raw) {
-    if (raw === null || raw === undefined) return "";
-    let cur = raw;
-    for (let i = 0; i < 4; i++) {
-      if (typeof cur === "string") {
-        const t = cur.trim();
-        if (t.startsWith("{") || t.startsWith("[")) {
-          try { cur = JSON.parse(t); continue; } catch {}
-        }
-        break;
-      }
-      if (cur && typeof cur === "object") {
-        if (cur.reply !== undefined) { cur = cur.reply; continue; }
-        if (cur.text !== undefined) { cur = cur.text; continue; }
-        if (cur.message !== undefined) { cur = cur.message; continue; }
-        if (cur.data && cur.data.note) { cur = cur.data.note; continue; }
-        if (cur.error) { cur = "Error: " + cur.error; break; }
-        cur = JSON.stringify(cur);
-        break;
+    async function checkHealth() {
+      try {
+        const r = await fetch(`${bridgeUrl}/health`, { cache: 'no-store' });
+        setOnline(r.ok);
+        return r.ok;
+      } catch {
+        setOnline(false);
+        return false;
       }
     }
-    return String(cur)
-      .replace(/\\"/g, '"')
-      .replace(/\\n/g, "\n")
-      .replace(/\\-/g, "-")
-      .replace(/\\/g, "")
-      .replace(/\uFFFD/g, "")
-      .replace(/^\s*[^a-zA-Z0-9\[]+/, "")
-      .trim();
-  }
 
-  function parseDurationSec(str) {
-    const hms = str.match(/(\d{1,2}):(\d{2}):(\d{2})/);
-    if (hms) return (+hms[1]) * 3600 + (+hms[2]) * 60 + (+hms[3]);
-    const ms = str.match(/(\d{1,2}):(\d{2})/);
-    if (ms) return (+ms[1]) * 60 + (+ms[2]);
-    const h = parseInt((str.match(/(\d+)\s*h/i) || [])[1] || 0);
-    const m = parseInt((str.match(/(\d+)\s*m/i) || [])[1] || 0);
-    const s = parseInt((str.match(/(\d+)\s*s/i) || [])[1] || 0);
-    return h * 3600 + m * 60 + s;
-  }
+    function isMemberOnline(m) {
+      if (typeof m.online === 'boolean') return m.online;
+      if (typeof m.is_online === 'boolean') return m.is_online;
+      const s = String(m.status || m.state || '').toLowerCase();
+      if (s === 'online' || s === 'active') return true;
+      if (s === 'offline') return false;
+      const raw = m.last_seen ?? m.lastSeen ?? m.seen ?? m.last_online;
+      if (!raw) return false;
+      const ts = typeof raw === 'number' ? (raw < 1e12 ? raw * 1000 : raw) : Date.parse(raw);
+      return !Number.isNaN(ts) && (Date.now() - ts) <= 5 * 60 * 1000;
+    }
 
-  function formatSec(sec) {
-    const s = Math.max(0, sec);
-    const hh = String(Math.floor(s / 3600)).padStart(2, "0");
-    const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
-    const ss = String(s % 60).padStart(2, "0");
-    return `${hh}:${mm}:${ss}`;
-  }
+    function formatSeen(m) {
+      const raw = m.last_seen ?? m.lastSeen ?? m.seen ?? m.last_online;
+      if (!raw) return isMemberOnline(m) ? 'Online now' : 'Offline';
+      const ts = typeof raw === 'number' ? (raw < 1e12 ? raw * 1000 : raw) : Date.parse(raw);
+      if (Number.isNaN(ts)) return String(raw);
+      const min = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+      if (min < 1) return 'Just now';
+      if (min < 60) return `${min}m ago`;
+      const hr = Math.floor(min / 60);
+      return hr < 24 ? `${hr}h ago` : `${Math.floor(hr / 24)}d ago`;
+    }
 
-  function parseNumStr(s) {
-    if (!s) return 0;
-    const n = parseFloat(String(s).replace(/,/g, ""));
-    if (/m/i.test(s)) return Math.round(n * 1000000);
-    if (/k/i.test(s)) return Math.round(n * 1000);
-    return Math.round(n);
-  }
-
-  function updateOwnedFromText(text) {
-    const map = [
-      { row: /Inf:\s*([^\n]+)/i, p: "inf" },
-      { row: /Range:\s*([^\n]+)/i, p: "rng" },
-      { row: /Cav:\s*([^\n]+)/i, p: "cav" }
-    ];
-    map.forEach(({ row, p }) => {
-      const m = text.match(row);
-      if (!m) return;
-      ["t1", "t2", "t3", "t4", "t5"].forEach(t => {
-        const tm = m[1].match(new RegExp(t.toUpperCase() + "\\s*([0-9.,]+[KMB]?)", "i"));
-        if (tm) ownedTroops[t + p] = parseNumStr(tm[1]);
+    function renderMembers(list) {
+      const container = $('membersList');
+      $('memberCount').textContent = list.length;
+      if (!list.length) {
+        container.innerHTML = '<div class="empty-box">No members found.</div>';
+        return;
+      }
+      const sorted = [...list].sort((a, b) => {
+        const rA = parseInt(String(a.rank || '0').replace(/\D/g, ''), 10) || 0;
+        const rB = parseInt(String(b.rank || '0').replace(/\D/g, ''), 10) || 0;
+        if (rB !== rA) return rB - rA;
+        return String(a.name || '').localeCompare(String(b.name || ''));
       });
-    });
-  }
-
-  function parseShieldTimer(text) {
-    const total = parseDurationSec(text);
-    if (total > 0) shieldSecondsLeft = total;
-  }
-
-  setInterval(() => {
-    const el = document.getElementById("shieldTimer");
-    if (shieldSecondsLeft > 0) {
-      shieldSecondsLeft--;
-      el.textContent = formatSec(shieldSecondsLeft);
-    } else {
-      el.textContent = "--:--:--";
-    }
-
-    if (activeMarches.length > 0) {
-      let changed = false;
-      activeMarches = activeMarches.filter(m => {
-        if (m.sec > 0) { m.sec--; changed = true; }
-        if (m.hasTimer && m.sec <= 0 && !m.isRally) { changed = true; return false; }
-        return true;
-      });
-      if (changed) drawHomeMarches();
-    }
-  }, 1000);
-
-  function drawHomeMarches() {
-    const box = document.getElementById("homeMarchesBox");
-    if (!activeMarches.length) {
-      box.innerHTML = `<div class="log-item">No active rally or marches right now.</div>`;
-      return;
-    }
-    box.innerHTML = activeMarches.map(m => {
-      let dirBadge = `<span class="march-dir dir-out">➡️ OUTGOING</span>`;
-      let cardCls = "march-item";
-      let fillCls = "progress-fill";
-
-      if (m.isRally) {
-        dirBadge = `<span class="march-dir dir-rally">⚔️ RALLY / REIN</span>`;
-        cardCls = "march-item rally-card";
-        fillCls = "progress-fill rally";
-      } else if (m.isReturn) {
-        dirBadge = `<span class="march-dir dir-ret">⬅️ RETURNING</span>`;
-        fillCls = "progress-fill ret";
-      }
-
-      const timerHtml = m.sec > 0
-        ? `<span class="march-timer">${formatSec(m.sec)}</span>`
-        : (m.isRally ? `<span class="march-timer" style="color:#fca5a5;">HOLDING</span>` : `<span class="march-timer">00:00:00</span>`);
-
-      const pct = m.totalSec > 0 ? Math.max(4, Math.min(100, Math.round((m.sec / m.totalSec) * 100))) : 100;
-
-      return `
-        <div class="${cardCls}">
-          <div class="march-top">${dirBadge}${timerHtml}</div>
-          <div class="march-info">${m.line}</div>
-          <div class="progress-wrap"><div class="${fillCls}" style="width:${pct}%;"></div></div>
-          <div class="wings-row lockable">
-            <button class="w-btn" onclick="sendCmd('#wings 25', true)">🪽 +25%</button>
-            <button class="w-btn fast" onclick="sendCmd('#wings 50', true)">🪽 +50%</button>
-            <button class="w-btn" style="background:#3f1d1d; border-color:#ef4444; color:#fca5a5;" onclick="sendCmd('#recall', true)">↩️ Recall</button>
-          </div>
-        </div>`;
-    }).join("");
-  }
-
-  function renderHomeMarches(text) {
-    if (!text || /nothing out/i.test(text) || /no marches/i.test(text)) {
-      activeMarches = [];
-      drawHomeMarches();
-      return;
-    }
-    const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-    activeMarches = lines.map(line => {
-      const isRally = /rally|garrison|rein|camp|wait|hold/i.test(line);
-      const isReturn = /return|back|home/i.test(line);
-      const sec = parseDurationSec(line);
-      return { line, isRally, isReturn, sec, totalSec: sec > 0 ? sec : 1, hasTimer: sec > 0 };
-    });
-    drawHomeMarches();
-  }
-
-  async function refreshHomeMarches() {
-    const r = await sendCmd("#marches", true);
-    if (r !== null) renderHomeMarches(r);
-  }
-
-  function buildStatusHTML(text) {
-    updateOwnedFromText(text);
-    const food = (text.match(/food=([^,\s|]+)/i) || [])[1];
-    const stone = (text.match(/stone=([^,\s|]+)/i) || [])[1];
-    const wood = (text.match(/wood=([^,\s|]+)/i) || [])[1];
-    const ore = (text.match(/ore=([^,\s|]+)/i) || [])[1];
-    const gold = (text.match(/gold=([^,\s|]+)/i) || [])[1];
-    const lunite = (text.match(/lunite=([^,\s|]+)/i) || [])[1];
-    const anima = (text.match(/anima=([^,\s|]+)/i) || [])[1];
-    const total = (text.match(/Total troops:\s*([^\n|]+)/i) || [])[1];
-    const inf = (text.match(/Inf:\s*([^\n]+)/i) || [])[1];
-    const rng = (text.match(/Range:\s*([^\n]+)/i) || [])[1];
-    const cav = (text.match(/Cav:\s*([^\n]+)/i) || [])[1];
-
-    if (!food && !total && !inf) return `<div class="log-item reply">${text}</div>`;
-    let html = `<div class="stat-grid" style="margin-bottom:10px;">`;
-    if (food !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Food</div><div class="st-val">${food}</div></div>`;
-    if (stone !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Stone</div><div class="st-val">${stone}</div></div>`;
-    if (wood !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Wood</div><div class="st-val">${wood}</div></div>`;
-    if (ore !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Ore</div><div class="st-val">${ore}</div></div>`;
-    if (gold !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Gold</div><div class="st-val">${gold}</div></div>`;
-    if (lunite !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Lunite</div><div class="st-val">${lunite}</div></div>`;
-    if (anima !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Anima</div><div class="st-val">${anima}</div></div>`;
-    html += `</div>`;
-    if (total) html += `<div class="troop-pill"><span class="tp-name">Total Troops</span><span class="tp-cnt">${total.trim()}</span></div>`;
-    if (inf) html += `<div class="troop-pill"><span class="tp-name">Infantry</span><span class="tp-cnt">${inf.trim()}</span></div>`;
-    if (rng) html += `<div class="troop-pill"><span class="tp-name">Ranged</span><span class="tp-cnt">${rng.trim()}</span></div>`;
-    if (cav) html += `<div class="troop-pill"><span class="tp-name">Cavalry</span><span class="tp-cnt">${cav.trim()}</span></div>`;
-    return html;
-  }
-
-  async function openPanel(title, cmd) {
-    if (isBusy) return;
-    document.getElementById("detailTitle").textContent = title;
-    document.getElementById("detailBody").innerHTML = `<div class="log-item">Loading ${title}...</div>`;
-    document.getElementById("detailModal").classList.add("open");
-    const r = await sendCmd(cmd, true);
-    if (!r) {
-      document.getElementById("detailBody").innerHTML = `<div class="log-item err">Failed to load.</div>`;
-      return;
-    }
-    if (cmd === "#status" || cmd === "#troops") {
-      document.getElementById("detailBody").innerHTML = buildStatusHTML(r);
-    } else if (cmd === "#pos") {
-      document.getElementById("detailBody").innerHTML = `<div class="troop-pill"><span class="tp-name">Bot Location</span><span class="tp-cnt">${r}</span></div>`;
-    } else {
-      document.getElementById("detailBody").innerHTML = `<div class="log-item reply">${r}</div>`;
-    }
-  }
-  function closePanel() { document.getElementById("detailModal").classList.remove("open"); }
-
-  function addLog(msg, type = "info") {
-    const box = document.getElementById("logBox");
-    const div = document.createElement("div");
-    div.className = "log-item " + (type === "reply" ? "reply" : type === "err" ? "err" : "");
-    div.innerHTML = `<span class="log-time">[${new Date().toLocaleTimeString("en-IN")}]</span>${cleanReply(msg)}`;
-    box.prepend(div);
-  }
-  function clearLog() { document.getElementById("logBox").innerHTML = `<div class="log-item">Log cleared.</div>`; }
-  function setOnline(ok) {
-    document.getElementById("statusBadge").textContent = ok ? "ONLINE" : "OFFLINE";
-    document.getElementById("statusBadge").classList.toggle("online", ok);
-    document.getElementById("connSubLabel").textContent = ok ? "LIVE CONNECTED" : "Bridge offline";
-  }
-  function switchTab(name, btn) {
-    document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById("tab-" + name).classList.add("active");
-    btn.classList.add("active");
-    if (name === "members") { renderNameChangeLog(); loadGuildMembers(0); }
-    if (name === "rein") { renderTierSliders(); if (document.getElementById("reinMemberSelect").options.length <= 1) loadGuildMembers(0); }
-  }
-  function goRein() { switchTab("rein", document.querySelectorAll(".nav-btn")[1]); }
-  function openSettings() { document.getElementById("bridgeUrlInput").value = bridgeUrl; document.getElementById("settingsModal").classList.add("open"); }
-  function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
-  function saveSettings() {
-    let val = document.getElementById("bridgeUrlInput").value.trim().replace(/\/+$/, "");
-    if (!val) return;
-    if (!val.startsWith("http")) val = "https://" + val;
-    bridgeUrl = val; localStorage.setItem(STORAGE_KEY, bridgeUrl);
-    closeSettings(); addLog("Saved link -> " + bridgeUrl); checkHealthAndAccounts();
-  }
-
-  async function apiFetch(path, options = {}) {
-    const res = await fetch(`${bridgeUrl}${path}`, { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
-    const text = await res.text();
-    if (text.trim().startsWith("<")) throw new Error(`HTTP ${res.status}`);
-    try { return JSON.parse(text); } catch { return text; }
-  }
-
-  async function checkHealthAndAccounts() {
-    if (isBusy) return;
-    try {
-      const h = await apiFetch("/health");
-      setOnline(Boolean(h && (h.ok === true || String(h).includes("ok"))));
-      const acc = await apiFetch(`/api/accounts?key=${API_KEY}`);
-      let list = [];
-      if (Array.isArray(acc)) list = acc;
-      else if (acc && Array.isArray(acc.accounts)) list = acc.accounts;
-      else if (acc && Array.isArray(acc.data)) list = acc.data;
-      else if (acc && typeof acc === "object") list = Object.keys(acc).filter(k => k !== "ok");
-      if (list.length === 0) list = ["aman_fill"];
-
-      const sel = document.getElementById("accountSelect");
-      sel.innerHTML = list.map(a => {
-        const n = typeof a === "string" ? a : (a.name || a.id || a.account);
-        return `<option value="${n}">${n}</option>`;
-      }).join("");
-      currentAccount = sel.value;
-      document.getElementById("activeAccLabel").textContent = currentAccount;
-      addLog(`Loaded ${list.length} account(s).`);
-      checkLiveShield(false);
-    } catch (e) { setOnline(false); addLog("Bridge error: " + e.message, "err"); }
-  }
-  function onAccountChange() {
-    currentAccount = document.getElementById("accountSelect").value;
-    document.getElementById("activeAccLabel").textContent = currentAccount;
-    checkLiveShield(true);
-  }
-
-  async function sendCmd(cmd, showLog = true) {
-    if (!currentAccount) return addLog("Select an account first.", "err");
-    if (isBusy) return null;
-    setBusy(true, `Running "${cmd}"... please wait`);
-    if (showLog) addLog(`Sending "${cmd}" -> ${currentAccount}...`);
-    try {
-      const data = await apiFetch(`/api/${encodeURIComponent(currentAccount)}/command?key=${API_KEY}`, {
-        method: "POST",
-        body: JSON.stringify({ text: cmd, command: cmd, cmd: cmd, message: cmd })
-      });
-      const pretty = cleanReply(data);
-      if (showLog) addLog(pretty, "reply");
-      if (cmd.toLowerCase().startsWith("#shield")) {
-        document.getElementById("liveShieldText").textContent = pretty;
-        parseShieldTimer(pretty);
-      }
-      if (cmd.toLowerCase().startsWith("#status") || cmd.toLowerCase().startsWith("#troops")) {
-        updateOwnedFromText(pretty);
-      }
-      if (cmd.toLowerCase().startsWith("#marches")) renderHomeMarches(pretty);
-      return pretty;
-    } catch (e) {
-      addLog("Error: " + e.message, "err");
-      return null;
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function checkLiveShield(log) { await sendCmd("#shield", log); }
-  async function changeShield(d) { await sendCmd(`#shield ${d}`, true); }
-
-  function renderNameChangeLog() {
-    const box = document.getElementById("nameChangeLog");
-    if (!box) return;
-    const logs = JSON.parse(localStorage.getItem(NAME_LOG_KEY) || "[]");
-    if (!logs.length) {
-      box.innerHTML = `<div class="log-item">No changes detected yet.</div>`;
-      return;
-    }
-    box.innerHTML = logs.map(item => `<div class="log-item reply"><span class="log-time">[${item.time}]</span>${item.text}</div>`).join("");
-  }
-  function clearNameLog() {
-    localStorage.removeItem(NAME_LOG_KEY);
-    renderNameChangeLog();
-  }
-
-  async function loadGuildMembers(refresh = 0) {
-    if (isBusy) return;
-    const box = document.getElementById("membersList");
-    const dd = document.getElementById("reinMemberSelect");
-    if (!currentAccount) return;
-    box.innerHTML = `<div class="log-item">Loading guild members...</div>`;
-    try {
-      const data = await apiFetch(`/api/${encodeURIComponent(currentAccount)}/guildmembers?key=${API_KEY}&refresh=${refresh}`);
-      const list = (data && Array.isArray(data.members))
-        ? data.members
-        : (data && data.data && Array.isArray(data.data.members) ? data.data.members : []);
-
-      if (list.length > 0) {
-        const nowSec = Math.floor(Date.now() / 1000);
-        const normalized = list.map(m => {
-          const isObj = m && typeof m === "object";
-          const seenRaw = isObj ? (m.seen || m.last_seen || 0) : 0;
-          const seenSec = Number(seenRaw) || 0;
-          const diffSec = seenSec > 0 ? Math.max(0, nowSec - seenSec) : null;
-          const isRecent = diffSec !== null && diffSec <= 900;
-          return {
-            name: isObj ? (m.name || m.ign || m.player || "Member") : String(m),
-            rank: isObj && m.rank ? m.rank : "",
-            igg: isObj ? (m.iggid || m.igg_id || m.iggId || m.igg || m.id || "") : "",
-            seenSec,
-            diffSec,
-            isRecent,
-            online: isObj ? m.online : undefined,
-            status: isObj ? m.status : undefined
-          };
-        });
-
-        const prev = JSON.parse(localStorage.getItem(MEM_STORE_KEY) || "[]");
-        if (prev.length > 0) {
-          const logs = JSON.parse(localStorage.getItem(NAME_LOG_KEY) || "[]");
-          const now = new Date().toLocaleTimeString("en-IN");
-          const prevById = Object.fromEntries(prev.filter(x => x.igg).map(x => [String(x.igg), x.name]));
-                    const currById = Object.fromEntries(normalized.filter(x => x.igg).map(x => [String(x.igg), x.name]));
-
-          normalized.forEach(m => {
-            const id = String(m.igg || "");
-            if (id && prevById[id] && prevById[id] !== m.name) {
-              logs.unshift({ time: now, text: `Name Change (IGG: ${id}): ${prevById[id]} → ${m.name}` });
-            } else if (id && !prevById[id]) {
-              logs.unshift({ time: now, text: `Joined: ${m.name} (IGG: ${id})` });
-            }
-          });
-          prev.forEach(p => {
-            const id = String(p.igg || "");
-            if (id && !currById[id]) {
-              logs.unshift({ time: now, text: `Left: ${p.name} (IGG: ${id})` });
-            }
-          });
-          localStorage.setItem(NAME_LOG_KEY, JSON.stringify(logs.slice(0, 60)));
-        }
-        localStorage.setItem(MEM_STORE_KEY, JSON.stringify(normalized));
-        renderNameChangeLog();
-
-        box.innerHTML = normalized.map(m => {
-          const rank = m.rank ? `<span class="rank-badge">R${m.rank}</span>` : "";
-          const iggTxt = m.igg ? `IGG: ${m.igg}` : "IGG: N/A";
-          let dotClass = "dot-unk";
-          let statusTxt = "Status N/A";
-
-          if (m.online === true || m.status === "online") {
-            dotClass = "dot-on"; statusTxt = "Online";
-          } else if (m.online === false || m.status === "offline") {
-            dotClass = "dot-off"; statusTxt = "Offline";
-          } else if (m.diffSec !== null) {
-            if (m.isRecent) { dotClass = "dot-on"; statusTxt = "Active recently"; }
-            else {
-              dotClass = "dot-off";
-              const mins = Math.floor(m.diffSec / 60);
-              statusTxt = mins >= 60 ? `Seen ${Math.floor(mins / 60)}h ago` : `Seen ${mins}m ago`;
-            }
-          }
-
-          const safe = m.name.replace(/'/g, "\\'");
-          return `
-            <div class="member-row">
-              <div>
-                <div class="mem-name"><span class="dot ${dotClass}"></span>${m.name}${rank}</div>
-                <div class="mem-sub">${statusTxt} • ${iggTxt}</div>
+      container.innerHTML = sorted.map((m) => {
+        const on = isMemberOnline(m);
+        const name = m.name || m.nick || 'Unknown';
+        const rank = m.rank ? `R${String(m.rank).replace(/^R/i, '')}` : '';
+        const igg = m.igg_id || m.iggid || m.igg || 'N/A';
+        const seen = formatSeen(m);
+        return `
+          <div class="member-card">
+            <div class="member-left">
+              <div class="member-top">
+                <span class="dot ${on ? 'on' : 'off'}"></span>
+                <span class="member-name">${escapeHtml(name)}</span>
+                ${rank ? `<span class="rank-badge">${escapeHtml(rank)}</span>` : ''}
               </div>
-              <button class="mini-btn" onclick="reinMember('${safe}')">Rein</button>
-            </div>`;
-        }).join("");
-
-        dd.innerHTML = `<option value="">-- Select guild member (${normalized.length}) --</option>` +
-          normalized.map(m => `<option value="${m.name}">${m.name}${m.igg ? ` (${m.igg})` : ""}</option>`).join("");
-      } else {
-        box.innerHTML = `<div class="log-item reply">${cleanReply(data)}</div>`;
-      }
-    } catch (e) {
-      box.innerHTML = `<div class="log-item err">Members load error: ${e.message}</div>`;
-    }
-  }
-  function onReinMemberPick() {
-    const v = document.getElementById("reinMemberSelect").value;
-    if (v) document.getElementById("reinTarget").value = v;
-  }
-  function reinMember(name) {
-    document.getElementById("reinTarget").value = name;
-    goRein();
-  }
-
-  async function loadGuildChat() {
-    document.getElementById("chatLog").innerHTML = `<div class="log-item">Guild chat read requires a GET endpoint in bridge_server.py. You can send messages below using #gc.</div>`;
-  }
-  async function sendGuildChat() {
-    const inp = document.getElementById("chatInput");
-    const msg = inp.value.trim(); if (!msg || isBusy) return; inp.value = "";
-    const box = document.getElementById("chatLog");
-    box.innerHTML += `<div class="log-item"><b>You:</b> ${msg}</div>`;
-    const r = await sendCmd(`#gc ${msg}`, false);
-    if (r) box.innerHTML += `<div class="log-item reply">${r}</div>`;
-    box.scrollTop = box.scrollHeight;
-  }
-
-  function getMaxCap() { return Math.floor((parseInt(document.getElementById("baseMarch").value) || 200000) * (1 + boostPct / 100)); }
-  function getTotalSelected() { return Object.values(troopState).reduce((a, b) => a + b, 0); }
-  function setBoost(p, btn) { boostPct = p; document.querySelectorAll(".boost-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); updateMarchCap(); }
-  function updateMarchCap() {
-    document.getElementById("maxCapText").textContent = getMaxCap().toLocaleString();
-    renderTierSliders();
-  }
-  function selectTier(tier, btn) {
-    activeTier = tier;
-    document.querySelectorAll(".t-tab").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    renderTierSliders();
-  }
-  function renderTierSliders() {
-    const cap = getMaxCap();
-    const label = activeTier.toUpperCase();
-    document.getElementById("sliderContainer").innerHTML = ["inf", "rng", "cav"].map(type => {
-      const key = activeTier + type;
-      const name = type === "inf" ? "Infantry" : type === "rng" ? "Ranged" : "Cavalry";
-      const owned = ownedTroops[key];
-      const maxVal = owned !== null ? Math.min(cap, owned) : cap;
-      const haveTxt = owned !== null ? `Have: ${owned.toLocaleString()}` : "Have: Tap Status";
-      return `
-        <div class="ts-card">
-          <div class="ts-head">
-            <span>${label} ${name} <small style="color:var(--muted); font-weight:600;">(${haveTxt})</small></span>
-            <span id="val_${key}" style="color:var(--gold);">${troopState[key].toLocaleString()}</span>
+              <div class="member-meta">
+                <span>${on ? 'Online' : 'Offline'} • ${escapeHtml(seen)}</span>
+                <span class="igg-chip" data-igg="${escapeHtml(igg)}">IGG: ${escapeHtml(igg)}</span>
+              </div>
+            </div>
+            <button class="btn btn-ghost" onclick="sendRein('${escapeHtml(igg)}')">Rein</button>
           </div>
-          <input type="range" min="0" max="${maxVal}" step="1000" value="${Math.min(troopState[key], maxVal)}" oninput="onTroopSlide('${key}', this)" />
-        </div>`;
-    }).join("");
-    updateSummaryUI();
-  }
-  function onTroopSlide(key, el) {
-    const cap = getMaxCap();
-    const owned = ownedTroops[key];
-    const maxAllowed = owned !== null ? Math.min(cap, owned) : cap;
-    const num = parseInt(el.value) || 0;
-    const others = getTotalSelected() - troopState[key];
-    const allowed = Math.min(num, maxAllowed, Math.max(0, cap - others));
-    troopState[key] = allowed;
-    if (allowed !== num) el.value = allowed;
-    const lbl = document.getElementById("val_" + key);
-    if (lbl) lbl.textContent = allowed.toLocaleString();
-    updateSummaryUI();
-  }
-  function updateSummaryUI() {
-    document.getElementById("selTotal").textContent = getTotalSelected().toLocaleString();
-    const parts = Object.entries(troopState).filter(([, v]) => v > 0).map(([k, v]) => `${k.toUpperCase()}: ${v.toLocaleString()}`);
-    document.getElementById("deploySummary").textContent = parts.length ? parts.join("  |  ") : "No troops selected yet.";
-  }
-  function resetAllTroops() { Object.keys(troopState).forEach(k => troopState[k] = 0); renderTierSliders(); }
-  async function sendReinforce() {
-    const t = document.getElementById("reinTarget").value.trim();
-    if (!t) return addLog("Select or enter target player name.", "err");
-    const parts = Object.entries(troopState).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${v}`);
-    if (!parts.length) return addLog("Slide to select troops.", "err");
-    await sendCmd(`#rein ${t} ${parts.join(" ")}`, true);
-  }
-  function runCustomCmd() { const i = document.getElementById("customCmdInput"); if (i.value.trim()) { sendCmd(i.value.trim(), true); i.value = ""; } }
+        `;
+      }).join('');
+      container.querySelectorAll('.igg-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const igg = chip.dataset.igg;
+          if (!igg || igg === 'N/A') return;
+          navigator.clipboard?.writeText(igg);
+          toast(`Copied IGG: ${igg}`);
+        });
+      });
+    }
 
-  checkHealthAndAccounts();
-</script>
+    async function loadMembers() {
+      const ok = await checkHealth();
+      if (!ok) {
+        $('membersList').innerHTML = '<div class="empty-box">Bridge offline.</div>';
+        return;
+      }
+      try {
+        const r = await fetch(`${bridgeUrl}/api/${encodeURIComponent(currentAccount)}/members?key=war`, { cache: 'no-store' });
+        const data = await r.json();
+        const list = Array.isArray(data) ? data : (data.members || data.data || []);
+        renderMembers(list);
+      } catch {
+        $('membersList').innerHTML = '<div class="empty-box">Failed to load members.</div>';
+      }
+    }
+
+    async function sendCommand(cmd, outId = 'panelOutput') {
+      try {
+        const r = await fetch(`${bridgeUrl}/api/${encodeURIComponent(currentAccount)}/command?key=war`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cmd, duration: selectedDuration })
+        });
+        const txt = await r.text();
+        $(outId).textContent = txt || 'Sent.';
+        toast(`Sent: ${cmd}`);
+      } catch {
+        $(outId).textContent = 'Command failed.';
+        toast('Command failed');
+      }
+    }
+
+    window.sendRein = (igg) => {
+      if (!igg || igg === 'N/A') return;
+      sendCommand(`rein ${igg}`, 'panelOutput');
+    };
+
+    async function loadShield() {
+      try {
+        const r = await fetch(`${bridgeUrl}/api/${encodeURIComponent(currentAccount)}/shield?key=war`, { cache: 'no-store' });
+        const d = await r.json();
+        $('shieldText').textContent = d.text || d.status || 'Shield info loaded';
+        $('shieldTimer').textContent = d.remaining || d.timer || '--:--:--';
+      } catch {
+        $('shieldText').textContent = 'Checking shield...';
+      }
+    }
+
+    async function loadAccounts() {
+      try {
+        const r = await fetch(`${bridgeUrl}/api/accounts?key=war`, { cache: 'no-store' });
+        const d = await r.json();
+        const list = Array.isArray(d) ? d : (d.accounts || []);
+        if (list.length) {
+          $('accountSelect').innerHTML = list.map((a) => {
+            const name = typeof a === 'string' ? a : (a.name || a.account || 'aman_fill');
+            return `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
+          }).join('');
+          $('accountSelect').value = currentAccount;
+        }
+      } catch {}
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = btn.dataset.tab;
+        ['home', 'rein', 'members', 'chat', 'cmd'].forEach((id) => {
+          $(`tab-${id}`).style.display = id === t ? 'block' : 'none';
+        });
+        if (t === 'members') loadMembers();
+        if (t === 'home') { checkHealth(); loadShield(); }
+      });
+    });
+
+    document.querySelectorAll('.dur-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dur-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedDuration = btn.dataset.dur;
+      });
+    });
+
+    document.querySelectorAll('[data-cmd]').forEach((btn) => {
+      btn.addEventListener('click', () => sendCommand(btn.dataset.cmd, 'panelOutput'));
+    });
+
+    $('accountSelect').addEventListener('change', (e) => {
+      currentAccount = e.target.value;
+      $('accTitle').textContent = currentAccount;
+      loadShield();
+    });
+    $('startBtn').addEventListener('click', () => sendCommand('start', 'panelOutput'));
+    $('stopBtn').addEventListener('click', () => sendCommand('stop', 'panelOutput'));
+    $('restartBtn').addEventListener('click', () => sendCommand('restart', 'panelOutput'));
+    $('refreshShieldBtn').addEventListener('click', loadShield);
+    $('reloadAccBtn').addEventListener('click', loadAccounts);
+    $('refreshMembersBtn').addEventListener('click', loadMembers);
+    $('reinSendBtn').addEventListener('click', () => sendRein($('reinTargetInput').value.trim()));
+    $('reinAllBtn').addEventListener('click', () => sendCommand('rein all', 'panelOutput'));
+        (async () => {
+      await checkHealth();
+      await loadAccounts();
+      await loadShield();
+    })();
+  </script>
 </body>
 </html>
