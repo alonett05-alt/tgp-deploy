@@ -28,7 +28,6 @@
     }
     .container { max-width: 500px; margin: 0 auto; padding: 12px; }
 
-    /* Command Lock: Dim controls while a command is running */
     body.is-busy .lockable {
       opacity: 0.38 !important;
       filter: brightness(0.55) grayscale(0.25) !important;
@@ -116,11 +115,26 @@
     .tp-name { font-size: 13px; font-weight: 700; color: #e2e8f0; }
     .tp-cnt { font-size: 13px; font-weight: 800; color: var(--gold); text-align: right; }
 
-    /* Live Marches, Auto-Remove Timer & Wings Boost */
     .march-item {
       background: var(--card-inner); border: 1px solid #243559; border-radius: 12px;
       padding: 10px 11px; margin-bottom: 8px;
     }
+    .rally-card {
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.35), rgba(15, 23, 42, 0.95));
+      border: 1px solid #ef4444;
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.18);
+    }
+    .progress-wrap {
+      width: 100%; height: 6px; background: rgba(255,255,255,0.08);
+      border-radius: 999px; overflow: hidden; margin: 6px 0 9px;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #facc15, #f97316);
+      transition: width 0.9s linear;
+    }
+    .progress-fill.ret { background: linear-gradient(90deg, #22c55e, #4ade80); }
+    .progress-fill.rally { background: linear-gradient(90deg, #ef4444, #f97316); }
     .march-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
     .march-dir {
       font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 6px;
@@ -136,7 +150,7 @@
       padding: 2px 7px; border-radius: 6px;
       border: 1px solid rgba(250, 204, 21, 0.35);
     }
-    .march-info { font-size: 12px; color: #e2e8f0; line-height: 1.45; margin-bottom: 8px; }
+    .march-info { font-size: 12px; color: #e2e8f0; line-height: 1.45; margin-bottom: 4px; }
     .wings-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .w-btn {
       background: #172554; border: 1px solid #3b82f6; color: #93c5fd;
@@ -181,8 +195,17 @@
       background: var(--card-inner); border: 1px solid #1e293b; border-radius: 11px;
       padding: 10px 11px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px;
     }
-    .mem-name { font-size: 13px; font-weight: 800; color: #f8fafc; }
-    .mem-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .mem-name { font-size: 13px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; }
+    .mem-sub { font-size: 11px; color: var(--muted); margin-top: 2px; padding-left: 15px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; flex-shrink: 0; }
+    .dot-on { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .dot-off { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+    .dot-unk { background: #64748b; }
+    .rank-badge {
+      font-size: 10px; font-weight: 800; color: var(--gold);
+      background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.35);
+      padding: 1px 6px; border-radius: 6px; margin-left: 6px;
+    }
 
     .tier-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 10px 0; }
     .t-tab {
@@ -292,14 +315,13 @@
       </div>
     </div>
 
-    <!-- ACTIVE MARCHES & WINGS BOOST (Home Bottom) -->
     <div class="card">
       <div class="card-title">
-        <span>➡️ ACTIVE MARCHES & 🪽 WINGS BOOST</span>
+        <span>⚔️ LIVE RALLY, MARCHES & 🪽 WINGS</span>
         <button class="mini-btn lockable" onclick="refreshHomeMarches()">Refresh</button>
       </div>
       <div id="homeMarchesBox">
-        <div class="log-item">Tap <b>Refresh</b> to see outgoing (➡️), returning (⬅️), and rally (⚔️) marches with live timers.</div>
+        <div class="log-item">Tap <b>Refresh</b> to see live outgoing, returning, and rally/rein marches.</div>
       </div>
     </div>
 
@@ -392,12 +414,11 @@
     <div class="card">
       <div class="card-title">CUSTOM COMMAND</div>
       <input id="customCmdInput" type="text" placeholder="e.g. #shield 24h or #status" />
-      <button class="btn btn-blue lockable" style="width:100%; margin-top:10px;" onclick="runCustomCmd()">Run Command</button>
+            <button class="btn btn-blue lockable" style="width:100%; margin-top:10px;" onclick="runCustomCmd()">Run Command</button>
     </div>
   </div>
 </div>
 
-<!-- Bottom Nav -->
 <div class="bottom-nav">
   <button class="nav-btn active" onclick="switchTab('home', this)">Home</button>
   <button class="nav-btn" onclick="switchTab('rein', this)">Rein</button>
@@ -406,7 +427,6 @@
   <button class="nav-btn" onclick="switchTab('cmd', this)">Cmd</button>
 </div>
 
-<!-- Detail Panel Modal -->
 <div class="modal-bg" id="detailModal">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -417,7 +437,6 @@
   </div>
 </div>
 
-<!-- Settings Modal -->
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
     <h3 style="margin-bottom:6px;">Bridge Server Settings</h3>
@@ -449,6 +468,13 @@
     t3inf: 0, t3rng: 0, t3cav: 0,
     t4inf: 0, t4rng: 0, t4cav: 0,
     t5inf: 0, t5rng: 0, t5cav: 0
+  };
+  const ownedTroops = {
+    t1inf: null, t1rng: null, t1cav: null,
+    t2inf: null, t2rng: null, t2cav: null,
+    t3inf: null, t3rng: null, t3cav: null,
+    t4inf: null, t4rng: null, t4cav: null,
+    t5inf: null, t5rng: null, t5cav: null
   };
 
   function setBusy(state, label = "Running command... please wait") {
@@ -508,6 +534,30 @@
     return `${hh}:${mm}:${ss}`;
   }
 
+  function parseNumStr(s) {
+    if (!s) return 0;
+    const n = parseFloat(String(s).replace(/,/g, ""));
+    if (/m/i.test(s)) return Math.round(n * 1000000);
+    if (/k/i.test(s)) return Math.round(n * 1000);
+    return Math.round(n);
+  }
+
+  function updateOwnedFromText(text) {
+    const map = [
+      { row: /Inf:\s*([^\n]+)/i, p: "inf" },
+      { row: /Range:\s*([^\n]+)/i, p: "rng" },
+      { row: /Cav:\s*([^\n]+)/i, p: "cav" }
+    ];
+    map.forEach(({ row, p }) => {
+      const m = text.match(row);
+      if (!m) return;
+      ["t1", "t2", "t3", "t4", "t5"].forEach(t => {
+        const tm = m[1].match(new RegExp(t.toUpperCase() + "\\s*([0-9.,]+[KMB]?)", "i"));
+        if (tm) ownedTroops[t + p] = parseNumStr(tm[1]);
+      });
+    });
+  }
+
   function parseShieldTimer(text) {
     const total = parseDurationSec(text);
     if (total > 0) shieldSecondsLeft = total;
@@ -525,14 +575,8 @@
     if (activeMarches.length > 0) {
       let changed = false;
       activeMarches = activeMarches.filter(m => {
-        if (m.sec > 0) {
-          m.sec--;
-          changed = true;
-        }
-        if (m.hasTimer && m.sec <= 0 && !m.isRally) {
-          changed = true;
-          return false;
-        }
+        if (m.sec > 0) { m.sec--; changed = true; }
+        if (m.hasTimer && m.sec <= 0 && !m.isRally) { changed = true; return false; }
         return true;
       });
       if (changed) drawHomeMarches();
@@ -542,22 +586,34 @@
   function drawHomeMarches() {
     const box = document.getElementById("homeMarchesBox");
     if (!activeMarches.length) {
-      box.innerHTML = `<div class="log-item">No troops marching or in rally right now.</div>`;
+      box.innerHTML = `<div class="log-item">No active rally or marches right now.</div>`;
       return;
     }
     box.innerHTML = activeMarches.map(m => {
       let dirBadge = `<span class="march-dir dir-out">➡️ OUTGOING</span>`;
-      if (m.isRally) dirBadge = `<span class="march-dir dir-rally">⚔️ IN RALLY</span>`;
-      else if (m.isReturn) dirBadge = `<span class="march-dir dir-ret">⬅️ RETURNING</span>`;
+      let cardCls = "march-item";
+      let fillCls = "progress-fill";
+
+      if (m.isRally) {
+        dirBadge = `<span class="march-dir dir-rally">⚔️ RALLY / REIN</span>`;
+        cardCls = "march-item rally-card";
+        fillCls = "progress-fill rally";
+      } else if (m.isReturn) {
+        dirBadge = `<span class="march-dir dir-ret">⬅️ RETURNING</span>`;
+        fillCls = "progress-fill ret";
+      }
 
       const timerHtml = m.sec > 0
         ? `<span class="march-timer">${formatSec(m.sec)}</span>`
-        : (m.isRally ? `<span class="march-timer" style="color:#fca5a5;">HOLDING</span>` : "");
+        : (m.isRally ? `<span class="march-timer" style="color:#fca5a5;">HOLDING</span>` : `<span class="march-timer">00:00:00</span>`);
+
+      const pct = m.totalSec > 0 ? Math.max(4, Math.min(100, Math.round((m.sec / m.totalSec) * 100))) : 100;
 
       return `
-        <div class="march-item">
+        <div class="${cardCls}">
           <div class="march-top">${dirBadge}${timerHtml}</div>
           <div class="march-info">${m.line}</div>
+          <div class="progress-wrap"><div class="${fillCls}" style="width:${pct}%;"></div></div>
           <div class="wings-row lockable">
             <button class="w-btn" onclick="sendCmd('#wings 25', true)">🪽 +25%</button>
             <button class="w-btn fast" onclick="sendCmd('#wings 50', true)">🪽 +50%</button>
@@ -578,7 +634,7 @@
       const isRally = /rally|garrison|rein|camp|wait|hold/i.test(line);
       const isReturn = /return|back|home/i.test(line);
       const sec = parseDurationSec(line);
-      return { line, isRally, isReturn, sec, hasTimer: sec > 0 };
+      return { line, isRally, isReturn, sec, totalSec: sec > 0 ? sec : 1, hasTimer: sec > 0 };
     });
     drawHomeMarches();
   }
@@ -589,6 +645,7 @@
   }
 
   function buildStatusHTML(text) {
+    updateOwnedFromText(text);
     const food = (text.match(/food=([^,\s|]+)/i) || [])[1];
     const stone = (text.match(/stone=([^,\s|]+)/i) || [])[1];
     const wood = (text.match(/wood=([^,\s|]+)/i) || [])[1];
@@ -723,6 +780,9 @@
         document.getElementById("liveShieldText").textContent = pretty;
         parseShieldTimer(pretty);
       }
+      if (cmd.toLowerCase().startsWith("#status") || cmd.toLowerCase().startsWith("#troops")) {
+        updateOwnedFromText(pretty);
+      }
       if (cmd.toLowerCase().startsWith("#marches")) renderHomeMarches(pretty);
       return pretty;
     } catch (e) {
@@ -746,14 +806,27 @@
       const list = (data && Array.isArray(data.members)) ? data.members : (data && data.data && Array.isArray(data.data.members) ? data.data.members : []);
       if (list.length > 0) {
         box.innerHTML = list.map(m => {
-          const name = typeof m === "string" ? m : (m.name || m.ign || "Member");
-          const rank = m.rank ? `Rank R${m.rank}` : "";
+          const isObj = m && typeof m === "object";
+          const name = isObj ? (m.name || m.ign || m.player || "Member") : String(m);
+          const rank = isObj && m.rank ? `<span class="rank-badge">R${m.rank}</span>` : "";
+          const isOnline = isObj && (m.online === true || m.status === "online");
+          const isOffline = isObj && (m.online === false || m.status === "offline");
+          const dotClass = isOnline ? "dot-on" : isOffline ? "dot-off" : "dot-unk";
+          const statusTxt = isOnline ? "Online" : isOffline ? "Offline" : "Status N/A";
           const safe = name.replace(/'/g, "\\'");
-          return `<div class="member-row"><div><div class="mem-name">${name}</div>${rank ? `<div class="mem-sub">${rank}</div>` : ""}</div><button class="mini-btn" onclick="reinMember('${safe}')">Rein</button></div>`;
+          return `
+            <div class="member-row">
+              <div>
+                <div class="mem-name"><span class="dot ${dotClass}"></span>${name}${rank}</div>
+                <div class="mem-sub">${statusTxt}</div>
+              </div>
+              <button class="mini-btn" onclick="reinMember('${safe}')">Rein</button>
+            </div>`;
         }).join("");
+
         dd.innerHTML = `<option value="">-- Select guild member (${list.length}) --</option>` +
           list.map(m => {
-            const name = typeof m === "string" ? m : (m.name || m.ign || "");
+            const name = m && typeof m === "object" ? (m.name || m.ign || "") : String(m);
             return name ? `<option value="${name}">${name}</option>` : "";
           }).join("");
       } else {
@@ -781,7 +854,7 @@
     const box = document.getElementById("chatLog");
     box.innerHTML += `<div class="log-item"><b>You:</b> ${msg}</div>`;
     const r = await sendCmd(`#gc ${msg}`, false);
-    if (r) box.innerHTML += `<div class="log-item reply">${r}</div>`;
+        if (r) box.innerHTML += `<div class="log-item reply">${r}</div>`;
     box.scrollTop = box.scrollHeight;
   }
 
@@ -804,19 +877,27 @@
     document.getElementById("sliderContainer").innerHTML = ["inf", "rng", "cav"].map(type => {
       const key = activeTier + type;
       const name = type === "inf" ? "Infantry" : type === "rng" ? "Ranged" : "Cavalry";
+      const owned = ownedTroops[key];
+      const maxVal = owned !== null ? Math.min(cap, owned) : cap;
+      const haveTxt = owned !== null ? `Have: ${owned.toLocaleString()}` : "Have: Tap Status";
       return `
         <div class="ts-card">
-          <div class="ts-head"><span>${label} ${name}</span><span id="val_${key}" style="color:var(--gold);">${troopState[key].toLocaleString()}</span></div>
-          <input type="range" min="0" max="${cap}" step="1000" value="${troopState[key]}" oninput="onTroopSlide('${key}', this)" />
+          <div class="ts-head">
+            <span>${label} ${name} <small style="color:var(--muted); font-weight:600;">(${haveTxt})</small></span>
+            <span id="val_${key}" style="color:var(--gold);">${troopState[key].toLocaleString()}</span>
+          </div>
+          <input type="range" min="0" max="${maxVal}" step="1000" value="${Math.min(troopState[key], maxVal)}" oninput="onTroopSlide('${key}', this)" />
         </div>`;
     }).join("");
     updateSummaryUI();
   }
   function onTroopSlide(key, el) {
     const cap = getMaxCap();
+    const owned = ownedTroops[key];
+    const maxAllowed = owned !== null ? Math.min(cap, owned) : cap;
     const num = parseInt(el.value) || 0;
     const others = getTotalSelected() - troopState[key];
-    const allowed = Math.min(num, Math.max(0, cap - others));
+    const allowed = Math.min(num, maxAllowed, Math.max(0, cap - others));
     troopState[key] = allowed;
     if (allowed !== num) el.value = allowed;
     const lbl = document.getElementById("val_" + key);
