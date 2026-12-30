@@ -22,7 +22,6 @@
     body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
     .container { max-width: 500px; margin: 0 auto; padding: 12px; }
 
-    /* Header */
     .header {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
@@ -37,7 +36,6 @@
     .badge { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: #7f1d1d; color: #fca5a5; }
     .badge.online { background: #064e3b; color: #6ee7b7; }
 
-    /* Cards */
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 13px; margin-bottom: 12px;
@@ -47,7 +45,6 @@
       letter-spacing: 0.6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
     }
 
-    /* Shield */
     .shield-box { background: linear-gradient(135deg, #172554, #121b2f); border-color: #2b4580; }
     .shield-text {
       font-size: 15px; font-weight: 700; color: #4ade80; background: rgba(8,13,26,0.7);
@@ -60,7 +57,6 @@
     }
     .s-btn.hl { background: #1d4ed8; border-color: #3b82f6; }
 
-    /* Visual Grid */
     .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .stat-tile { background: #0b1222; border: 1px solid #1e293b; border-radius: 10px; padding: 9px 10px; }
     .st-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
@@ -72,7 +68,6 @@
     .tp-name { font-size: 13px; font-weight: 700; }
     .tp-cnt { font-size: 13px; font-weight: 800; color: var(--gold); }
 
-    /* Inputs & Buttons */
     select, input {
       width: 100%; background: #0b1222; color: var(--text); border: 1px solid #334155;
       border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
@@ -92,7 +87,6 @@
       padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
 
-    /* Log */
     .log-box {
       background: #060a13; border: 1px solid #1e293b; border-radius: 10px; padding: 8px;
       max-height: 240px; overflow-y: auto; font-size: 13px; line-height: 1.5;
@@ -105,7 +99,6 @@
     .log-item.err { border-left-color: #ef4444; color: #fecaca; }
     .log-time { font-size: 11px; color: #64748b; display: block; margin-bottom: 2px; }
 
-    /* Sliders */
     .ts-card { background: #0b1222; border: 1px solid #1e293b; border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; }
     .ts-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
     input[type="range"] { padding: 0; border: none; background: transparent; accent-color: var(--gold); }
@@ -113,7 +106,6 @@
     .boost-btn { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; }
     .boost-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
 
-    /* Alerts */
     .alert-opt {
       display: flex; align-items: center; justify-content: space-between;
       background: #0b1222; border: 1px solid #1e293b; border-radius: 10px;
@@ -121,7 +113,6 @@
     }
     .alert-opt input { width: 20px; height: 20px; accent-color: var(--gold); }
 
-    /* Tabs */
     .tab-page { display: none; }
     .tab-page.active { display: block; }
     .bottom-nav {
@@ -131,7 +122,6 @@
     .nav-btn { background: transparent; border: none; color: var(--muted); font-size: 11px; font-weight: 700; padding: 9px 2px; border-radius: 10px; }
     .nav-btn.active { background: var(--gold); color: #080d1a; }
 
-    /* Modal */
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 99; align-items: center; justify-content: center; padding: 16px; }
     .modal-bg.open { display: flex; }
     .modal { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
@@ -139,11 +129,10 @@
 </head>
 <body>
 <div class="container">
-  <!-- Header -->
   <div class="header">
     <div>
-      <div class="h-title" id="activeAccLabel">No Account</div>
-      <div class="h-sub" id="connSubLabel">Bridge offline</div>
+      <div class="h-title" id="activeAccLabel">Loading...</div>
+      <div class="h-sub" id="connSubLabel">Connecting...</div>
     </div>
     <div class="h-right">
       <button class="icon-btn" onclick="openSettings()">⚙</button>
@@ -402,7 +391,7 @@
     btn.classList.add("active");
     if (name === "members") loadGuildMembers(0);
     if (name === "cmd") loadSavedHellAlerts();
-  }
+   }
   function openSettings() { document.getElementById("bridgeUrlInput").value = bridgeUrl; document.getElementById("settingsModal").classList.add("open"); }
   function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
   function saveSettings() {
@@ -425,18 +414,24 @@
       const h = await apiFetch("/health");
       setOnline(Boolean(h && (h.ok === true || String(h).includes("ok"))));
       const acc = await apiFetch(`/api/accounts?key=${API_KEY}`);
-      const list = Array.isArray(acc) ? acc : (acc.accounts || []);
+      let list = [];
+      if (Array.isArray(acc)) list = acc;
+      else if (acc && Array.isArray(acc.accounts)) list = acc.accounts;
+      else if (acc && Array.isArray(acc.items)) list = acc.items;
+      else if (acc && Array.isArray(acc.data)) list = acc.data;
+      else if (acc && typeof acc === "object") list = Object.keys(acc);
+
+      if (list.length === 0) list = ["aman_fill"];
+
       const sel = document.getElementById("accountSelect");
       sel.innerHTML = list.map(a => {
-        const n = typeof a === "string" ? a : (a.name || a.id);
+        const n = typeof a === "string" ? a : (a.name || a.id || a.account);
         return `<option value="${n}">${n}</option>`;
       }).join("");
-      if (list.length > 0) {
-        currentAccount = sel.value;
-        document.getElementById("activeAccLabel").textContent = currentAccount;
-        addLog(`Loaded ${list.length} live accounts.`);
-        checkLiveShield(false);
-      }
+      currentAccount = sel.value;
+      document.getElementById("activeAccLabel").textContent = currentAccount;
+      addLog(`Loaded ${list.length} live accounts.`);
+      checkLiveShield(false);
     } catch (e) { setOnline(false); addLog("Bridge error: " + e.message, "err"); }
   }
   function onAccountChange() {
@@ -464,7 +459,6 @@
   async function checkLiveShield(log) { const r = await sendCmd("#shield", log); if (r) document.getElementById("liveShieldText").textContent = r; }
   async function changeShield(d) { await sendCmd(`#shield ${d}`, true); }
 
-  // Guild Members (Uses your working /guildmembers endpoint)
   async function loadGuildMembers(refresh = 0) {
     const box = document.getElementById("membersList");
     if (!currentAccount) return box.innerHTML = `<div class="log-item err">No account selected.</div>`;
@@ -488,7 +482,6 @@
     }
   }
 
-  // Guild Chat
   async function loadGuildChat() {
     const box = document.getElementById("chatLog");
     box.innerHTML = `<div class="log-item">Checking chat...</div>`;
@@ -505,7 +498,6 @@
     box.scrollTop = box.scrollHeight;
   }
 
-  // Hell Event
   async function checkHellEvent() {
     document.getElementById("hellStatusBox").textContent = "Checking Hell Event...";
     const r = await sendCmd("#hell", true);
@@ -524,7 +516,6 @@
     document.getElementById("alertSaveMsg").textContent = "Alert preferences saved.";
   }
 
-  // Deploy Sliders
   function getMaxCap() { return Math.floor((parseInt(document.getElementById("baseMarch").value) || 200000) * (1 + boostPct / 100)); }
   function setBoost(p, btn) { boostPct = p; document.querySelectorAll(".boost-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); updateMarchCap(); }
   function updateMarchCap() {
