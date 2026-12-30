@@ -3,141 +3,124 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Deploy Troops</title>
+  <title>TGP Control Panel</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      margin: 0;
-      padding: 14px;
-      background: #0f172a;
-      color: #f8fafc;
-      padding-bottom: 100px;
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 12px 12px 84px 12px; }
+    .top-bar {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
     }
-    .header {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .acc-name { font-size: 16px; font-weight: 800; color: #fbbf24; }
+    .acc-sub { font-size: 12px; color: #94a3b8; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #064e3b; color: #6ee7b7; }
+    .card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
     }
-    .target-label { font-size: 12px; color: #94a3b8; }
-    .target-name { font-size: 16px; font-weight: 700; color: #fbbf24; }
-    .total-box { text-align: right; }
-    .total-val { font-size: 18px; font-weight: 700; color: #38bdf8; }
-    .troop-card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
+    .card-title { font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 8px; }
+    .btn-row { display: flex; gap: 8px; }
+    .btn {
+      flex: 1; padding: 11px 8px; border-radius: 10px; border: none;
+      font-weight: 700; font-size: 13px; cursor: pointer;
     }
-    .troop-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
+    .btn-start { background: #16a34a; color: #fff; }
+    .btn-stop { background: #dc2626; color: #fff; }
+    .btn-restart { background: #2563eb; color: #fff; }
+    .btn-clear { background: #334155; color: #f8fafc; }
+    .btn-deploy { background: #f59e0b; color: #0f172a; font-weight: 800; }
+    .troop-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .troop-name { font-weight: 700; font-size: 14px; }
     .troop-avail { font-size: 12px; color: #94a3b8; }
     .troop-input {
-      width: 110px;
-      background: #0f172a;
-      border: 1px solid #475569;
-      color: #f8fafc;
-      border-radius: 8px;
-      padding: 5px 8px;
-      text-align: right;
-      font-size: 14px;
-      font-weight: 600;
+      width: 110px; background: #0f172a; border: 1px solid #475569; color: #f8fafc;
+      border-radius: 8px; padding: 5px 8px; text-align: right; font-size: 14px; font-weight: 600;
     }
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .slider-row { display: flex; align-items: center; gap: 8px; }
     .pm-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: none;
-      background: #334155;
-      color: #fbbf24;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
+      width: 34px; height: 34px; border-radius: 8px; border: none;
+      background: #334155; color: #fbbf24; font-size: 18px; font-weight: bold; cursor: pointer;
     }
-    .pm-btn:active { background: #475569; }
-    input[type=range] {
-      flex: 1;
-      accent-color: #fbbf24;
-      height: 6px;
-    }
+    input[type=range] { flex: 1; accent-color: #fbbf24; height: 6px; }
     .max-btn {
-      padding: 0 10px;
-      height: 34px;
-      border-radius: 8px;
-      border: none;
-      background: #0ea5e9;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      padding: 0 10px; height: 34px; border-radius: 8px; border: none;
+      background: #0ea5e9; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .footer {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: #0f172a;
-      border-top: 1px solid #334155;
-      padding: 12px 14px;
-      display: flex;
-      gap: 10px;
+    select, input[type=text] {
+      width: 100%; background: #0f172a; border: 1px solid #475569; color: #f8fafc;
+      border-radius: 10px; padding: 10px; font-size: 14px; margin-bottom: 10px;
     }
-    .btn-clear {
-      flex: 1;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #1e293b;
-      color: #f8fafc;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #0f172a; border-top: 1px solid #334155;
+      display: flex; padding: 8px 10px; gap: 8px;
     }
-    .btn-deploy {
-      flex: 2;
-      padding: 12px;
-      border-radius: 10px;
-      border: none;
-      background: #f59e0b;
-      color: #0f172a;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
+    .nav button {
+      flex: 1; padding: 10px 6px; border-radius: 10px; border: none;
+      background: #1e293b; color: #94a3b8; font-weight: 700; font-size: 12px; cursor: pointer;
     }
-    .empty { text-align: center; color: #94a3b8; padding: 30px 10px; }
+    .nav button.active { background: #fbbf24; color: #0f172a; }
+    .stat-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #334155; font-size: 13px; }
+    .stat-row:last-child { border-bottom: none; }
+    .empty { text-align: center; color: #94a3b8; padding: 24px 10px; font-size: 13px; }
   </style>
 </head>
 <body>
-  <div class="header">
+  <div class="top-bar">
     <div>
-      <div class="target-label">REINFORCE TARGET</div>
-      <div class="target-name" id="targetName">-</div>
+      <div class="acc-name" id="accName">aman_fill</div>
+      <div class="acc-sub" id="totalSummary">Selected: 0 / 0</div>
     </div>
-    <div class="total-box">
-      <div class="target-label">SELECTED / MAX</div>
-      <div class="total-val" id="totalVal">0 / 0</div>
+    <div class="badge" id="statusBadge">READY</div>
+  </div>
+
+  <!-- TAB 1: DASHBOARD -->
+  <div id="tab-dash" class="tab-page active">
+    <div class="card">
+      <div class="card-title">ACCOUNT POWER</div>
+      <div class="btn-row">
+        <button class="btn btn-start" onclick="sendPower('start')">Start</button>
+        <button class="btn btn-stop" onclick="sendPower('stop')">Stop</button>
+        <button class="btn btn-restart" onclick="sendPower('restart')">Restart</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">QUICK INFO</div>
+      <div class="stat-row"><span>Account</span><strong id="infoAcc">-</strong></div>
+      <div class="stat-row"><span>Home Troops</span><strong id="infoTotal">0</strong></div>
+      <div class="stat-row"><span>Infirmary</span><strong id="infoInfirm">0</strong></div>
     </div>
   </div>
 
-  <div id="troopsList"></div>
+  <!-- TAB 2: TROOPS -->
+  <div id="tab-troops" class="tab-page">
+    <div class="card">
+      <div class="card-title">HOME TROOPS (T5 - T1)</div>
+      <div id="troopsSummary"></div>
+    </div>
+  </div>
 
-  <div class="footer">
-    <button class="btn-clear" onclick="clearAll()">Clear Selection</button>
-    <button class="btn-deploy" onclick="deployNow()">Deploy</button>
+  <!-- TAB 3: REINFORCE DEPLOY -->
+  <div id="tab-deploy" class="tab-page">
+    <div class="card">
+      <div class="card-title">REINFORCE TARGET</div>
+      <input type="text" id="targetInput" placeholder="Enter player name (e.g. Aman inf)" />
+      <div class="btn-row">
+        <button class="btn btn-clear" onclick="clearAll()">Clear Selection</button>
+        <button class="btn btn-deploy" onclick="deployNow()">Deploy</button>
+      </div>
+    </div>
+    <div id="troopsList"></div>
+  </div>
+
+  <div class="nav">
+    <button id="nav-dash" class="active" onclick="showTab('dash')">Dashboard</button>
+    <button id="nav-troops" onclick="showTab('troops')">Troops</button>
+    <button id="nav-deploy" onclick="showTab('deploy')">Deploy</button>
   </div>
 
   <script>
@@ -145,12 +128,16 @@
     tg.expand();
 
     const params = new URLSearchParams(window.location.search);
-    const target = params.get("target") || "Unknown";
     const key = params.get("key") || "war";
     const acc = params.get("acc") || "aman_fill";
+    const targetParam = params.get("target") || "";
+    const infirm = params.get("infirm") || "0";
     const raw = params.get("t") || "";
 
-    document.getElementById("targetName").textContent = target;
+    document.getElementById("accName").textContent = acc;
+    document.getElementById("infoAcc").textContent = acc;
+    document.getElementById("infoInfirm").textContent = parseInt(infirm, 10).toLocaleString();
+    if (targetParam) document.getElementById("targetInput").value = targetParam;
 
     const labelMap = {
       t5inf: "T5 Infantry", t4inf: "T4 Infantry", t3inf: "T3 Infantry", t2inf: "T2 Infantry", t1inf: "T1 Infantry",
@@ -161,7 +148,6 @@
 
     const items = [];
     let grandMax = 0;
-
     if (raw) {
       raw.split(",").forEach(pair => {
         const [code, cntStr] = pair.split(":");
@@ -172,12 +158,18 @@
         }
       });
     }
+    document.getElementById("infoTotal").textContent = grandMax.toLocaleString();
 
-    const listEl = document.getElementById("troopsList");
+    function showTab(name) {
+      ["dash", "troops", "deploy"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === name);
+        document.getElementById(`nav-${t}`).classList.toggle("active", t === name);
+      });
+    }
 
     function updateHeader() {
       const sum = items.reduce((a, b) => a + b.val, 0);
-      document.getElementById("totalVal").textContent = `${sum.toLocaleString()} / ${grandMax.toLocaleString()}`;
+      document.getElementById("totalSummary").textContent = `Selected: ${sum.toLocaleString()} / ${grandMax.toLocaleString()}`;
     }
 
     function setVal(idx, v) {
@@ -189,13 +181,19 @@
     }
 
     function render() {
+      const sumEl = document.getElementById("troopsSummary");
+      const listEl = document.getElementById("troopsList");
       if (!items.length) {
+        sumEl.innerHTML = `<div class="empty">No troops available at home.</div>`;
         listEl.innerHTML = `<div class="empty">No troops available at home.</div>`;
         updateHeader();
         return;
       }
+      sumEl.innerHTML = items.map(it =>
+        `<div class="stat-row"><span>${it.label}</span><strong>${it.max.toLocaleString()}</strong></div>`
+      ).join("");
       listEl.innerHTML = items.map((it, i) => `
-        <div class="troop-card">
+        <div class="card">
           <div class="troop-top">
             <div>
               <div class="troop-name">${it.label}</div>
@@ -216,15 +214,19 @@
       updateHeader();
     }
 
-    function clearAll() {
-      items.forEach((_, i) => setVal(i, 0));
+    function clearAll() { items.forEach((_, i) => setVal(i, 0)); }
+
+    function sendPower(action) {
+      tg.sendData(JSON.stringify({ action: "power", power: action, key, acc }));
+      tg.close();
     }
 
     function deployNow() {
+      const target = document.getElementById("targetInput").value.trim();
+      if (!target) { alert("Please enter a target player name."); return; }
       const troops = {};
       items.forEach(it => { if (it.val > 0) troops[it.code] = it.val; });
-      const payload = { action: "reinforce", key, acc, target, troops };
-      tg.sendData(JSON.stringify(payload));
+      tg.sendData(JSON.stringify({ action: "reinforce", key, acc, target, troops }));
       tg.close();
     }
 
