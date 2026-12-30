@@ -66,7 +66,7 @@
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
     }
     .tp-name { font-size: 13px; font-weight: 700; }
-    .tp-cnt { font-size: 13px; font-weight: 800; color: var(--gold); }
+    .tp-cnt { font-size: 13px; font-weight: 800; color: var(--gold); text-align: right; }
 
     select, input {
       width: 100%; background: #0b1222; color: var(--text); border: 1px solid #334155;
@@ -99,19 +99,22 @@
     .log-item.err { border-left-color: #ef4444; color: #fecaca; }
     .log-time { font-size: 11px; color: #64748b; display: block; margin-bottom: 2px; }
 
+    .tier-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 10px 0; }
+    .t-tab {
+      background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
+      padding: 7px 0; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .t-tab.active { background: var(--gold); color: #080d1a; border-color: var(--gold); }
     .ts-card { background: #0b1222; border: 1px solid #1e293b; border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; }
     .ts-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
     input[type="range"] { padding: 0; border: none; background: transparent; accent-color: var(--gold); }
     .boost-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
     .boost-btn { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; }
     .boost-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
-
-    .alert-opt {
-      display: flex; align-items: center; justify-content: space-between;
-      background: #0b1222; border: 1px solid #1e293b; border-radius: 10px;
-      padding: 10px 12px; margin-bottom: 8px; font-size: 13px; font-weight: 600;
+    .summary-chip {
+      background: #0b1222; border: 1px solid #243559; border-radius: 8px; padding: 7px 9px;
+      font-size: 12px; color: #cbd5e1; margin-bottom: 10px; min-height: 32px;
     }
-    .alert-opt input { width: 20px; height: 20px; accent-color: var(--gold); }
 
     .tab-page { display: none; }
     .tab-page.active { display: block; }
@@ -159,11 +162,11 @@
 
     <div class="card">
       <div class="card-title">
-        <span>⚔️ TROOPS & RESOURCES</span>
+        <span>⚔️ TROOPS (T1–T5) & RESOURCES</span>
         <button class="mini-btn" onclick="sendCmd('#status')">Load</button>
       </div>
       <div id="visualTroopsBox">
-        <div class="log-item">Tap <b>Load</b> or <b>Status</b> to view resources and troops.</div>
+        <div class="log-item">Tap <b>Load</b> or <b>Status</b> to view resources and all troops (T1, T2, T3, T4, T5).</div>
       </div>
     </div>
 
@@ -174,9 +177,9 @@
       </div>
       <select id="accountSelect" onchange="onAccountChange()"></select>
       <div class="grid-3" style="margin-top:10px;">
-        <button class="btn btn-green" onclick="sendAccountAction('start')">Start</button>
-        <button class="btn btn-red" onclick="sendAccountAction('stop')">Stop</button>
-        <button class="btn btn-blue" onclick="sendAccountAction('restart')">Restart</button>
+        <button class="btn btn-green" onclick="sendCmd('#start')">Start</button>
+        <button class="btn btn-red" onclick="sendCmd('#stop')">Stop</button>
+        <button class="btn btn-blue" onclick="sendCmd('#restart')">Restart</button>
       </div>
     </div>
 
@@ -206,10 +209,10 @@
     </div>
   </div>
 
-  <!-- TAB 2: DEPLOY -->
+  <!-- TAB 2: DEPLOY (T1 - T5) -->
   <div id="tab-deploy" class="tab-page">
     <div class="card">
-      <div class="card-title">REINFORCE & MARCH DEPLOY</div>
+      <div class="card-title">REINFORCE & MARCH DEPLOY (T1–T5)</div>
       <input id="reinTarget" type="text" placeholder="Target player name (e.g. Aman inf)" style="margin-bottom:8px;" />
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <span style="font-size:12px; color:var(--muted);">Base March Size:</span>
@@ -220,24 +223,24 @@
         <button class="boost-btn" onclick="setBoost(20, this)">+20%</button>
         <button class="boost-btn" onclick="setBoost(50, this)">+50%</button>
       </div>
-      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:6px;">
         <span>Selected: <span id="selTotal" style="color:#4ade80;">0</span></span>
         <span>Max: <span id="maxCapText" style="color:var(--gold);">200,000</span></span>
       </div>
-      <div class="ts-card">
-        <div class="ts-head"><span>⚔️ T4 Infantry</span><span id="v_t4inf" style="color:var(--gold);">0</span></div>
-        <input id="s_t4inf" type="range" min="0" max="200000" step="1000" value="0" oninput="onSliderChange('t4inf')" />
+
+      <div class="tier-tabs">
+        <button class="t-tab" onclick="selectTier('t1', this)">T1</button>
+        <button class="t-tab" onclick="selectTier('t2', this)">T2</button>
+        <button class="t-tab" onclick="selectTier('t3', this)">T3</button>
+        <button class="t-tab active" onclick="selectTier('t4', this)">T4</button>
+        <button class="t-tab" onclick="selectTier('t5', this)">T5</button>
       </div>
-      <div class="ts-card">
-        <div class="ts-head"><span>🏹 T4 Ranged</span><span id="v_t4rng" style="color:var(--gold);">0</span></div>
-        <input id="s_t4rng" type="range" min="0" max="200000" step="1000" value="0" oninput="onSliderChange('t4rng')" />
-      </div>
-      <div class="ts-card">
-        <div class="ts-head"><span>🐎 T4 Cavalry</span><span id="v_t4cav" style="color:var(--gold);">0</span></div>
-        <input id="s_t4cav" type="range" min="0" max="200000" step="1000" value="0" oninput="onSliderChange('t4cav')" />
-      </div>
-      <div style="display:flex; gap:8px; margin-top:10px;">
-        <button class="btn btn-dark" style="width:32%;" onclick="resetSliders()">Reset</button>
+
+      <div id="sliderContainer"></div>
+      <div class="summary-chip" id="deploySummary">No troops selected yet.</div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-dark" style="width:32%;" onclick="resetAllTroops()">Reset</button>
         <button class="btn btn-gold" style="flex:1;" onclick="sendReinforce()">Send Reinforce</button>
       </div>
     </div>
@@ -273,19 +276,8 @@
     </div>
   </div>
 
-  <!-- TAB 5: CMD / EVENTS -->
+  <!-- TAB 5: CMD -->
   <div id="tab-cmd" class="tab-page">
-    <div class="card">
-      <div class="card-title">
-        <span>🔥 HELL EVENT STATUS</span>
-        <button class="mini-btn" onclick="checkHellEvent()">Check</button>
-      </div>
-      <div class="shield-text" id="hellStatusBox" style="color:var(--gold);">Tap Check to fetch current Hell Event.</div>
-      <label class="alert-opt"><span>🐉 Watcher Medals</span><input type="checkbox" id="al_watcher" /></label>
-      <label class="alert-opt"><span>🐲 Chaos Dragon Medals</span><input type="checkbox" id="al_chaos" /></label>
-      <button class="btn btn-gold" style="width:100%;" onclick="saveHellAlerts()">Save Alert Preferences</button>
-      <div id="alertSaveMsg" style="font-size:12px; color:#4ade80; margin-top:6px;"></div>
-    </div>
     <div class="card">
       <div class="card-title">CUSTOM COMMAND</div>
       <input id="customCmdInput" type="text" placeholder="e.g. #shield 24h or #status" />
@@ -294,7 +286,6 @@
   </div>
 </div>
 
-<!-- Bottom Nav -->
 <div class="bottom-nav">
   <button class="nav-btn active" onclick="switchTab('home', this)">Home</button>
   <button class="nav-btn" onclick="switchTab('deploy', this)">Deploy</button>
@@ -303,7 +294,6 @@
   <button class="nav-btn" onclick="switchTab('cmd', this)">Cmd</button>
 </div>
 
-<!-- Settings Modal -->
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
     <h3 style="margin-bottom:6px;">Bridge Server Settings</h3>
@@ -324,6 +314,15 @@
   let bridgeUrl = (localStorage.getItem(STORAGE_KEY) || "https://attributes-nearest-filme-suggests.trycloudflare.com").replace(/\/+$/, "");
   let currentAccount = "";
   let boostPct = 0;
+  let activeTier = "t4";
+
+  const troopState = {
+    t1inf: 0, t1rng: 0, t1cav: 0,
+    t2inf: 0, t2rng: 0, t2cav: 0,
+    t3inf: 0, t3rng: 0, t3cav: 0,
+    t4inf: 0, t4rng: 0, t4cav: 0,
+    t5inf: 0, t5rng: 0, t5cav: 0
+  };
 
   function formatPretty(raw) {
     if (raw === null || raw === undefined) return "";
@@ -332,7 +331,7 @@
       try { obj = JSON.parse(raw); } catch {}
     }
     let text = typeof obj === "object"
-      ? (obj.reply || obj.message || obj.output || (obj.error ? "Error: " + obj.error : JSON.stringify(obj)))
+      ? (obj.reply || obj.message || obj.output || (obj.data && obj.data.note) || (obj.error ? "Error: " + obj.error : JSON.stringify(obj)))
       : String(obj);
     text = text.replace(/\\u([\dA-Fa-f]{4})/g, (_, g) => String.fromCharCode(parseInt(g, 16)));
     return text.replace(/\\n/g, "\n").trim();
@@ -362,9 +361,9 @@
       if (lunite) html += `<div class="stat-tile"><div class="st-lbl">Lunite</div><div class="st-val">${lunite}</div></div>`;
       html += `</div>`;
       if (total) html += `<div class="troop-pill"><span class="tp-name">Total Troops</span><span class="tp-cnt">${total}</span></div>`;
-      if (inf) html += `<div class="troop-pill"><span class="tp-name">Infantry</span><span class="tp-cnt">${inf}</span></div>`;
-      if (rng) html += `<div class="troop-pill"><span class="tp-name">Ranged</span><span class="tp-cnt">${rng}</span></div>`;
-      if (cav) html += `<div class="troop-pill"><span class="tp-name">Cavalry</span><span class="tp-cnt">${cav}</span></div>`;
+      if (inf) html += `<div class="troop-pill"><span class="tp-name">Infantry (All Tiers)</span><span class="tp-cnt">${inf}</span></div>`;
+      if (rng) html += `<div class="troop-pill"><span class="tp-name">Ranged (All Tiers)</span><span class="tp-cnt">${rng}</span></div>`;
+      if (cav) html += `<div class="troop-pill"><span class="tp-name">Cavalry (All Tiers)</span><span class="tp-cnt">${cav}</span></div>`;
       box.innerHTML = html;
     } else {
       box.innerHTML = `<div class="log-item reply">${text}</div>`;
@@ -390,8 +389,8 @@
     document.getElementById("tab-" + name).classList.add("active");
     btn.classList.add("active");
     if (name === "members") loadGuildMembers(0);
-    if (name === "cmd") loadSavedHellAlerts();
-   }
+    if (name === "deploy") renderTierSliders();
+  }
   function openSettings() { document.getElementById("bridgeUrlInput").value = bridgeUrl; document.getElementById("settingsModal").classList.add("open"); }
   function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
   function saveSettings() {
@@ -399,7 +398,7 @@
     if (!val) return;
     if (!val.startsWith("http")) val = "https://" + val;
     bridgeUrl = val; localStorage.setItem(STORAGE_KEY, bridgeUrl);
-    closeSettings(); addLog("Saved new link -> " + bridgeUrl); checkHealthAndAccounts();
+        closeSettings(); addLog("Saved new link -> " + bridgeUrl); checkHealthAndAccounts();
   }
 
   async function apiFetch(path, options = {}) {
@@ -419,8 +418,7 @@
       else if (acc && Array.isArray(acc.accounts)) list = acc.accounts;
       else if (acc && Array.isArray(acc.items)) list = acc.items;
       else if (acc && Array.isArray(acc.data)) list = acc.data;
-      else if (acc && typeof acc === "object") list = Object.keys(acc);
-
+      else if (acc && typeof acc === "object") list = Object.keys(acc).filter(k => k !== "ok");
       if (list.length === 0) list = ["aman_fill"];
 
       const sel = document.getElementById("accountSelect");
@@ -446,7 +444,12 @@
     try {
       const data = await apiFetch(`/api/${encodeURIComponent(currentAccount)}/command?key=${API_KEY}`, {
         method: "POST",
-        body: JSON.stringify({ cmd, command: cmd })
+        body: JSON.stringify({
+          command: cmd,
+          cmd: cmd,
+          text: cmd,
+          message: cmd
+        })
       });
       const pretty = formatPretty(data);
       if (showLog) addLog(pretty, "reply");
@@ -455,7 +458,6 @@
       return pretty;
     } catch (e) { addLog("Command error: " + e.message, "err"); return null; }
   }
-  async function sendAccountAction(a) { await sendCmd(`#${a}`, true); }
   async function checkLiveShield(log) { const r = await sendCmd("#shield", log); if (r) document.getElementById("liveShieldText").textContent = r; }
   async function changeShield(d) { await sendCmd(`#shield ${d}`, true); }
 
@@ -465,15 +467,9 @@
     box.innerHTML = `<div class="log-item">Loading guild members...</div>`;
     try {
       const data = await apiFetch(`/api/${encodeURIComponent(currentAccount)}/guildmembers?key=${API_KEY}&refresh=${refresh}`);
-      const list = Array.isArray(data) ? data : (data.members || data.data || []);
+      const list = (data && Array.isArray(data.members)) ? data.members : (data && data.data && Array.isArray(data.data.members) ? data.data.members : []);
       if (list.length > 0) {
-        box.innerHTML = list.map(m => {
-          if (typeof m === "string") return `<div class="log-item reply">${m}</div>`;
-          const name = m.name || m.ign || m.player || JSON.stringify(m);
-          const rank = m.rank ? ` (R${m.rank})` : "";
-          const might = m.might ? ` — ${m.might}` : "";
-          return `<div class="log-item reply">${name}${rank}${might}</div>`;
-        }).join("");
+        box.innerHTML = list.map(m => `<div class="log-item reply">${typeof m === "string" ? m : (m.name || JSON.stringify(m))}</div>`).join("");
       } else {
         box.innerHTML = `<div class="log-item reply">${formatPretty(data)}</div>`;
       }
@@ -486,7 +482,7 @@
     const box = document.getElementById("chatLog");
     box.innerHTML = `<div class="log-item">Checking chat...</div>`;
     const r = await sendCmd("#chat", false);
-    box.innerHTML = `<div class="log-item reply">${r || "No guild chat returned. You can send messages below using #gc."}</div>`;
+    box.innerHTML = `<div class="log-item reply">${r || "No guild chat returned."}</div>`;
   }
   async function sendGuildChat() {
     const inp = document.getElementById("chatInput");
@@ -498,44 +494,56 @@
     box.scrollTop = box.scrollHeight;
   }
 
-  async function checkHellEvent() {
-    document.getElementById("hellStatusBox").textContent = "Checking Hell Event...";
-    const r = await sendCmd("#hell", true);
-    document.getElementById("hellStatusBox").textContent = r || "No Hell Event response from bot.";
-  }
-  function loadSavedHellAlerts() {
-    const s = JSON.parse(localStorage.getItem("hell_alerts") || "{}");
-    document.getElementById("al_watcher").checked = Boolean(s.watcher);
-    document.getElementById("al_chaos").checked = Boolean(s.chaos);
-  }
-  function saveHellAlerts() {
-    localStorage.setItem("hell_alerts", JSON.stringify({
-      watcher: document.getElementById("al_watcher").checked,
-      chaos: document.getElementById("al_chaos").checked
-    }));
-    document.getElementById("alertSaveMsg").textContent = "Alert preferences saved.";
-  }
-
   function getMaxCap() { return Math.floor((parseInt(document.getElementById("baseMarch").value) || 200000) * (1 + boostPct / 100)); }
+  function getTotalSelected() { return Object.values(troopState).reduce((a, b) => a + b, 0); }
   function setBoost(p, btn) { boostPct = p; document.querySelectorAll(".boost-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); updateMarchCap(); }
   function updateMarchCap() {
+    document.getElementById("maxCapText").textContent = getMaxCap().toLocaleString();
+    renderTierSliders();
+  }
+  function selectTier(tier, btn) {
+    activeTier = tier;
+    document.querySelectorAll(".t-tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderTierSliders();
+  }
+  function renderTierSliders() {
     const cap = getMaxCap();
-    document.getElementById("maxCapText").textContent = cap.toLocaleString();
-    ["s_t4inf", "s_t4rng", "s_t4cav"].forEach(id => document.getElementById(id).max = cap);
+    const label = activeTier.toUpperCase();
+    const html = ["inf", "rng", "cav"].map(type => {
+      const key = activeTier + type;
+      const name = type === "inf" ? "Infantry" : type === "rng" ? "Ranged" : "Cavalry";
+      return `
+        <div class="ts-card">
+          <div class="ts-head"><span>${label} ${name}</span><span style="color:var(--gold);">${troopState[key].toLocaleString()}</span></div>
+          <input type="range" min="0" max="${cap}" step="1000" value="${troopState[key]}" oninput="onTroopSlide('${key}', this.value)" />
+        </div>`;
+    }).join("");
+    document.getElementById("sliderContainer").innerHTML = html;
+    updateSummaryUI();
   }
-  function onSliderChange(k) {
-    const cap = getMaxCap(); const s = document.getElementById("s_" + k);
-    let others = 0; ["t4inf", "t4rng", "t4cav"].forEach(x => { if (x !== k) others += parseInt(document.getElementById("s_" + x).value) || 0; });
-    if (parseInt(s.value) + others > cap) s.value = Math.max(0, cap - others);
-    document.getElementById("v_" + k).textContent = Number(s.value).toLocaleString();
-    document.getElementById("selTotal").textContent = (parseInt(document.getElementById("s_t4inf").value) + parseInt(document.getElementById("s_t4rng").value) + parseInt(document.getElementById("s_t4cav").value)).toLocaleString();
+  function onTroopSlide(key, val) {
+    const cap = getMaxCap();
+    const num = parseInt(val) || 0;
+    const others = getTotalSelected() - troopState[key];
+    troopState[key] = Math.min(num, Math.max(0, cap - others));
+    renderTierSliders();
   }
-  function resetSliders() { ["t4inf", "t4rng", "t4cav"].forEach(k => { document.getElementById("s_" + k).value = 0; document.getElementById("v_" + k).textContent = "0"; }); document.getElementById("selTotal").textContent = "0"; }
+  function updateSummaryUI() {
+    document.getElementById("selTotal").textContent = getTotalSelected().toLocaleString();
+    const parts = Object.entries(troopState).filter(([, v]) => v > 0).map(([k, v]) => `${k.toUpperCase()}: ${v.toLocaleString()}`);
+    document.getElementById("deploySummary").textContent = parts.length ? parts.join("  |  ") : "No troops selected yet.";
+  }
+  function resetAllTroops() {
+    Object.keys(troopState).forEach(k => troopState[k] = 0);
+    renderTierSliders();
+  }
   async function sendReinforce() {
-    const t = document.getElementById("reinTarget").value.trim(); if (!t) return addLog("Enter target player name.", "err");
-    const p = []; ["t4inf", "t4rng", "t4cav"].forEach(k => { const v = parseInt(document.getElementById("s_" + k).value) || 0; if (v > 0) p.push(`${k} ${v}`); });
-    if (!p.length) return addLog("Move sliders to select troops.", "err");
-    await sendCmd(`#rein ${t} ${p.join(" ")}`, true);
+    const t = document.getElementById("reinTarget").value.trim();
+    if (!t) return addLog("Enter target player name.", "err");
+    const parts = Object.entries(troopState).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${v}`);
+    if (!parts.length) return addLog("Move sliders to select troops.", "err");
+    await sendCmd(`#rein ${t} ${parts.join(" ")}`, true);
   }
   function runCustomCmd() { const i = document.getElementById("customCmdInput"); if (i.value.trim()) { sendCmd(i.value.trim(), true); i.value = ""; } }
 
