@@ -101,9 +101,6 @@
     }
     .member-left { min-width: 0; flex: 1; }
     .member-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-    .dot.on { background: #22c55e; box-shadow: 0 0 8px #22c55e99; }
-    .dot.off { background: #ef4444; box-shadow: 0 0 6px #ef444477; }
     .member-name { font-size: 14px; font-weight: 700; }
     .rank-badge {
       font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
@@ -347,30 +344,6 @@
       $('shieldPanelBtn').disabled = furyActive;
     }
 
-    function isMemberOnline(m) {
-      if (typeof m.online === 'boolean') return m.online;
-      if (typeof m.is_online === 'boolean') return m.is_online;
-      const s = String(m.status || m.state || '').toLowerCase();
-      if (s === 'online' || s === 'active') return true;
-      if (s === 'offline') return false;
-      const raw = m.last_seen ?? m.lastSeen ?? m.seen ?? m.last_online;
-      if (!raw) return false;
-      const ts = typeof raw === 'number' ? (raw < 1e12 ? raw * 1000 : raw) : Date.parse(raw);
-      return !Number.isNaN(ts) && (Date.now() - ts) <= 5 * 60 * 1000;
-    }
-
-    function formatSeen(m) {
-      const raw = m.last_seen ?? m.lastSeen ?? m.seen ?? m.last_online;
-      if (!raw) return isMemberOnline(m) ? 'Online now' : 'Offline';
-      const ts = typeof raw === 'number' ? (raw < 1e12 ? raw * 1000 : raw) : Date.parse(raw);
-      if (Number.isNaN(ts)) return String(raw);
-      const min = Math.max(0, Math.floor((Date.now() - ts) / 60000));
-      if (min < 1) return 'Just now';
-      if (min < 60) return `${min}m ago`;
-      const hr = Math.floor(min / 60);
-      return hr < 24 ? `${hr}h ago` : `${Math.floor(hr / 24)}d ago`;
-    }
-
     function populateReinSelect(list) {
       const sel = $('reinMemberSelect');
       const prev = sel.value;
@@ -403,21 +376,17 @@
       });
 
       container.innerHTML = sorted.map((m) => {
-        const on = isMemberOnline(m);
         const name = m.name || m.nick || 'Unknown';
         const rank = m.rank ? `R${String(m.rank).replace(/^R/i, '')}` : '';
         const igg = m.igg_id || m.iggid || m.igg || 'N/A';
-        const seen = formatSeen(m);
         return `
           <div class="member-card">
             <div class="member-left">
               <div class="member-top">
-                <span class="dot ${on ? 'on' : 'off'}"></span>
                 <span class="member-name">${escapeHtml(name)}</span>
                 ${rank ? `<span class="rank-badge">${escapeHtml(rank)}</span>` : ''}
               </div>
               <div class="member-meta">
-                <span>${on ? 'Online' : 'Offline'} • ${escapeHtml(seen)}</span>
                 <span class="igg-chip" data-igg="${escapeHtml(igg)}">IGG: ${escapeHtml(igg)}</span>
               </div>
             </div>
@@ -484,7 +453,7 @@
       try {
         const r = await fetch(`${bridgeUrl}/api/${encodeURIComponent(currentAccount)}/shield?key=war`, { cache: 'no-store' });
         const d = await r.json();
-                $('shieldText').textContent = d.text || d.status || 'Shield info loaded';
+        $('shieldText').textContent = d.text || d.status || 'Shield info loaded';
         $('shieldTimer').textContent = d.remaining || d.timer || '--:--:--';
         applyFuryState(d.fury_active ?? d.fury ?? d.frenzy_active, d.fury_remaining_sec ?? d.fury_remaining ?? 0);
       } catch {
@@ -522,7 +491,7 @@
       }
     }
 
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
@@ -530,8 +499,7 @@
         ['home', 'rein', 'members', 'chat', 'cmd'].forEach((id) => {
           $(`tab-${id}`).style.display = id === t ? 'block' : 'none';
         });
-        if (t === 'members') loadMembers();
-        if (t === 'rein') loadMembers();
+        if (t === 'members' || t === 'rein') loadMembers();
         if (t === 'home') { checkHealth(); loadShield(); }
         if (t === 'chat') loadChat();
       });
