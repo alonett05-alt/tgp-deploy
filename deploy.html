@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Deploy Troops</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding-bottom: 100px;
+    }
+    .header {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .target-label { font-size: 12px; color: #94a3b8; }
+    .target-name { font-size: 16px; font-weight: 700; color: #fbbf24; }
+    .total-box { text-align: right; }
+    .total-val { font-size: 18px; font-weight: 700; color: #38bdf8; }
+    .troop-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .troop-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .troop-name { font-weight: 700; font-size: 14px; }
+    .troop-avail { font-size: 12px; color: #94a3b8; }
+    .troop-input {
+      width: 110px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 5px 8px;
+      text-align: right;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pm-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      background: #334155;
+      color: #fbbf24;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .pm-btn:active { background: #475569; }
+    input[type=range] {
+      flex: 1;
+      accent-color: #fbbf24;
+      height: 6px;
+    }
+    .max-btn {
+      padding: 0 10px;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      background: #0ea5e9;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #0f172a;
+      border-top: 1px solid #334155;
+      padding: 12px 14px;
+      display: flex;
+      gap: 10px;
+    }
+    .btn-clear {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-deploy {
+      flex: 2;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .empty { text-align: center; color: #94a3b8; padding: 30px 10px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="target-label">REINFORCE TARGET</div>
+      <div class="target-name" id="targetName">-</div>
+    </div>
+    <div class="total-box">
+      <div class="target-label">SELECTED / MAX</div>
+      <div class="total-val" id="totalVal">0 / 0</div>
+    </div>
+  </div>
+
+  <div id="troopsList"></div>
+
+  <div class="footer">
+    <button class="btn-clear" onclick="clearAll()">Clear Selection</button>
+    <button class="btn-deploy" onclick="deployNow()">Deploy</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const params = new URLSearchParams(window.location.search);
+    const target = params.get("target") || "Unknown";
+    const key = params.get("key") || "war";
+    const acc = params.get("acc") || "aman_fill";
+    const raw = params.get("t") || "";
+
+    document.getElementById("targetName").textContent = target;
+
+    const labelMap = {
+      t5inf: "T5 Infantry", t4inf: "T4 Infantry", t3inf: "T3 Infantry", t2inf: "T2 Infantry", t1inf: "T1 Infantry",
+      t5rng: "T5 Ranged",   t4rng: "T4 Ranged",   t3rng: "T3 Ranged",   t2rng: "T2 Ranged",   t1rng: "T1 Ranged",
+      t5cav: "T5 Cavalry",  t4cav: "T4 Cavalry",  t3cav: "T3 Cavalry",  t2cav: "T2 Cavalry",  t1cav: "T1 Cavalry",
+      t5siege: "T5 Siege",  t4siege: "T4 Siege",  t3siege: "T3 Siege",  t2siege: "T2 Siege",  t1siege: "T1 Siege"
+    };
+
+    const items = [];
+    let grandMax = 0;
+
+    if (raw) {
+      raw.split(",").forEach(pair => {
+        const [code, cntStr] = pair.split(":");
+        const max = parseInt(cntStr || "0", 10);
+        if (code && max > 0) {
+          items.push({ code, label: labelMap[code] || code.toUpperCase(), max, val: 0 });
+          grandMax += max;
+        }
+      });
+    }
+
+    const listEl = document.getElementById("troopsList");
+
+    function updateHeader() {
+      const sum = items.reduce((a, b) => a + b.val, 0);
+      document.getElementById("totalVal").textContent = `${sum.toLocaleString()} / ${grandMax.toLocaleString()}`;
+    }
+
+    function setVal(idx, v) {
+      v = Math.max(0, Math.min(items[idx].max, parseInt(v || "0", 10) || 0));
+      items[idx].val = v;
+      document.getElementById(`range_${idx}`).value = v;
+      document.getElementById(`input_${idx}`).value = v;
+      updateHeader();
+    }
+
+    function render() {
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty">No troops available at home.</div>`;
+        updateHeader();
+        return;
+      }
+      listEl.innerHTML = items.map((it, i) => `
+        <div class="troop-card">
+          <div class="troop-top">
+            <div>
+              <div class="troop-name">${it.label}</div>
+              <div class="troop-avail">Available: ${it.max.toLocaleString()}</div>
+            </div>
+            <input class="troop-input" type="number" id="input_${i}" min="0" max="${it.max}" value="${it.val}"
+                   oninput="setVal(${i}, this.value)" />
+          </div>
+          <div class="slider-row">
+            <button class="pm-btn" onclick="setVal(${i}, items[${i}].val - 5000)">-</button>
+            <input type="range" id="range_${i}" min="0" max="${it.max}" value="${it.val}"
+                   oninput="setVal(${i}, this.value)" />
+            <button class="pm-btn" onclick="setVal(${i}, items[${i}].val + 5000)">+</button>
+            <button class="max-btn" onclick="setVal(${i}, items[${i}].max)">MAX</button>
+          </div>
+        </div>
+      `).join("");
+      updateHeader();
+    }
+
+    function clearAll() {
+      items.forEach((_, i) => setVal(i, 0));
+    }
+
+    function deployNow() {
+      const troops = {};
+      items.forEach(it => { if (it.val > 0) troops[it.code] = it.val; });
+      const payload = { action: "reinforce", key, acc, target, troops };
+      tg.sendData(JSON.stringify(payload));
+      tg.close();
+    }
+
+    render();
+  </script>
+</body>
+</html>
