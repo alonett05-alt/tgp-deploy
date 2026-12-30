@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TGP Control Panel</title>
+  <title>TGP Live Control Panel</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 12px 12px 84px 12px; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 12px 12px 86px 12px; }
     .top-bar {
       background: #1e293b; border: 1px solid #334155; border-radius: 12px;
       padding: 12px 14px; margin-bottom: 12px;
@@ -16,12 +16,14 @@
     .acc-name { font-size: 16px; font-weight: 800; color: #fbbf24; }
     .acc-sub { font-size: 12px; color: #94a3b8; }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #064e3b; color: #6ee7b7; }
+    .badge.err { background: #7f1d1d; color: #fca5a5; }
     .card {
       background: #1e293b; border: 1px solid #334155; border-radius: 12px;
       padding: 12px; margin-bottom: 10px;
     }
-    .card-title { font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 8px; }
-    .btn-row { display: flex; gap: 8px; }
+    .card-title { font-size: 12px; font-weight: 700; color: #94a3b8; margin-bottom: 8px; letter-spacing: 0.4px; }
+    .btn-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .btn-row:last-child { margin-bottom: 0; }
     .btn {
       flex: 1; padding: 11px 8px; border-radius: 10px; border: none;
       font-weight: 700; font-size: 13px; cursor: pointer;
@@ -29,208 +31,283 @@
     .btn-start { background: #16a34a; color: #fff; }
     .btn-stop { background: #dc2626; color: #fff; }
     .btn-restart { background: #2563eb; color: #fff; }
-    .btn-clear { background: #334155; color: #f8fafc; }
+    .btn-action { background: #334155; color: #f8fafc; border: 1px solid #475569; }
+    .btn-boost { background: #0f172a; color: #cbd5e1; border: 1px solid #475569; padding: 8px 6px; font-size: 12px; }
+    .btn-boost.active { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
     .btn-deploy { background: #f59e0b; color: #0f172a; font-weight: 800; }
-    .troop-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .troop-name { font-weight: 700; font-size: 14px; }
-    .troop-avail { font-size: 12px; color: #94a3b8; }
-    .troop-input {
-      width: 110px; background: #0f172a; border: 1px solid #475569; color: #f8fafc;
-      border-radius: 8px; padding: 5px 8px; text-align: right; font-size: 14px; font-weight: 600;
-    }
-    .slider-row { display: flex; align-items: center; gap: 8px; }
-    .pm-btn {
-      width: 34px; height: 34px; border-radius: 8px; border: none;
-      background: #334155; color: #fbbf24; font-size: 18px; font-weight: bold; cursor: pointer;
-    }
-    input[type=range] { flex: 1; accent-color: #fbbf24; height: 6px; }
-    .max-btn {
-      padding: 0 10px; height: 34px; border-radius: 8px; border: none;
-      background: #0ea5e9; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    select, input[type=text] {
+    input[type=text], input[type=number], select {
       width: 100%; background: #0f172a; border: 1px solid #475569; color: #f8fafc;
       border-radius: 10px; padding: 10px; font-size: 14px; margin-bottom: 10px;
+    }
+    .log-box {
+      background: #020617; border: 1px solid #334155; border-radius: 10px;
+      padding: 10px; font-family: monospace; font-size: 12px; color: #38bdf8;
+      max-height: 220px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
     }
     .tab-page { display: none; }
     .tab-page.active { display: block; }
     .nav {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: #0f172a; border-top: 1px solid #334155;
-      display: flex; padding: 8px 10px; gap: 8px;
+      display: flex; padding: 8px; gap: 6px;
     }
     .nav button {
-      flex: 1; padding: 10px 6px; border-radius: 10px; border: none;
+      flex: 1; padding: 10px 4px; border-radius: 10px; border: none;
       background: #1e293b; color: #94a3b8; font-weight: 700; font-size: 12px; cursor: pointer;
     }
     .nav button.active { background: #fbbf24; color: #0f172a; }
-    .stat-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #334155; font-size: 13px; }
-    .stat-row:last-child { border-bottom: none; }
-    .empty { text-align: center; color: #94a3b8; padding: 24px 10px; font-size: 13px; }
+    .limit-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; color: #cbd5e1; }
+    .member-item {
+      padding: 9px 10px; border-bottom: 1px solid #334155; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+    }
+    .member-item:hover { background: #334155; }
   </style>
 </head>
 <body>
   <div class="top-bar">
     <div>
-      <div class="acc-name" id="accName">aman_fill</div>
-      <div class="acc-sub" id="totalSummary">Selected: 0 / 0</div>
+      <div class="acc-name" id="accTitle">aman_fill</div>
+      <div class="acc-sub" id="bridgeStatus">Connecting to live bridge...</div>
     </div>
-    <div class="badge" id="statusBadge">READY</div>
+    <div class="badge" id="statusBadge">WAIT</div>
   </div>
 
-  <!-- TAB 1: DASHBOARD -->
+  <!-- DASHBOARD -->
   <div id="tab-dash" class="tab-page active">
     <div class="card">
-      <div class="card-title">ACCOUNT POWER</div>
+      <div class="card-title">SELECT ACCOUNT (LIVE)</div>
+      <select id="accSelect" onchange="onAccChange()">
+        <option value="aman_fill">aman_fill</option>
+      </select>
       <div class="btn-row">
         <button class="btn btn-start" onclick="sendPower('start')">Start</button>
         <button class="btn btn-stop" onclick="sendPower('stop')">Stop</button>
         <button class="btn btn-restart" onclick="sendPower('restart')">Restart</button>
       </div>
     </div>
-    <div class="card">
-      <div class="card-title">QUICK INFO</div>
-      <div class="stat-row"><span>Account</span><strong id="infoAcc">-</strong></div>
-      <div class="stat-row"><span>Home Troops</span><strong id="infoTotal">0</strong></div>
-      <div class="stat-row"><span>Infirmary</span><strong id="infoInfirm">0</strong></div>
-    </div>
-  </div>
 
-  <!-- TAB 2: TROOPS -->
-  <div id="tab-troops" class="tab-page">
     <div class="card">
-      <div class="card-title">HOME TROOPS (T5 - T1)</div>
-      <div id="troopsSummary"></div>
-    </div>
-  </div>
-
-  <!-- TAB 3: REINFORCE DEPLOY -->
-  <div id="tab-deploy" class="tab-page">
-    <div class="card">
-      <div class="card-title">REINFORCE TARGET</div>
-      <input type="text" id="targetInput" placeholder="Enter player name (e.g. Aman inf)" />
+      <div class="card-title">WAR & QUICK COMMANDS</div>
       <div class="btn-row">
-        <button class="btn btn-clear" onclick="clearAll()">Clear Selection</button>
-        <button class="btn btn-deploy" onclick="deployNow()">Deploy</button>
+        <button class="btn btn-action" onclick="sendCmd('#status')">Status</button>
+        <button class="btn btn-action" onclick="sendCmd('#shield')">Shield</button>
+        <button class="btn btn-action" onclick="sendCmd('#troops')">Troops</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-action" onclick="sendCmd('#marches')">Marches</button>
+        <button class="btn btn-action" onclick="sendCmd('#rallies')">Rallies</button>
+        <button class="btn btn-action" onclick="sendCmd('#recall')">Recall</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-action" onclick="sendCmd('#heal')">Heal</button>
+        <button class="btn btn-action" onclick="sendCmd('#askheal')">Ask Heal</button>
+        <button class="btn btn-action" onclick="sendCmd('#pos')">Position</button>
       </div>
     </div>
-    <div id="troopsList"></div>
+
+    <div class="card">
+      <div class="card-title">LIVE RESPONSE LOG</div>
+      <div class="log-box" id="logBox">Ready. Tap any button to run live commands.</div>
+    </div>
+  </div>
+
+  <!-- DEPLOY / REINFORCE -->
+  <div id="tab-deploy" class="tab-page">
+    <div class="card">
+      <div class="card-title">REINFORCE & MARCH CAPACITY</div>
+      <input type="text" id="targetInput" placeholder="Target player name (e.g. Aman inf)" />
+      <div class="limit-bar">
+        <span>Base March Size:</span>
+        <input type="number" id="baseLimit" value="200000" style="width:130px;margin:0;text-align:right;" oninput="updateCap()" />
+      </div>
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button class="btn btn-boost active" id="boost-0" onclick="setBoost(0)">No Boost</button>
+        <button class="btn btn-boost" id="boost-20" onclick="setBoost(20)">+20% Boost</button>
+        <button class="btn btn-boost" id="boost-50" onclick="setBoost(50)">+50% Boost</button>
+      </div>
+      <div class="limit-bar">
+        <span>Effective Capacity: <strong id="effCap" style="color:#fbbf24;">200,000</strong></span>
+      </div>
+      <input type="text" id="reinTroops" placeholder="Troops (e.g. t4inf 100000 t4rng 100000)" />
+      <button class="btn btn-deploy" style="width:100%;" onclick="sendReinforce()">Send Reinforce</button>
+    </div>
+  </div>
+
+  <!-- GUILD MEMBERS -->
+  <div id="tab-members" class="tab-page">
+    <div class="card">
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button class="btn btn-action" onclick="loadMembers(false)">Load Members</button>
+        <button class="btn btn-deploy" onclick="loadMembers(true)">Refresh</button>
+      </div>
+      <div id="membersList" style="max-height:360px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- CUSTOM & BULK CMD -->
+  <div id="tab-cmd" class="tab-page">
+    <div class="card">
+      <div class="card-title">CUSTOM COMMAND</div>
+      <input type="text" id="customCmd" placeholder="e.g. #shield, @food, @bot, #join ..." />
+      <button class="btn btn-deploy" style="width:100%;" onclick="runCustom()">Send Command</button>
+    </div>
   </div>
 
   <div class="nav">
     <button id="nav-dash" class="active" onclick="showTab('dash')">Dashboard</button>
-    <button id="nav-troops" onclick="showTab('troops')">Troops</button>
     <button id="nav-deploy" onclick="showTab('deploy')">Deploy</button>
+    <button id="nav-members" onclick="showTab('members')">Members</button>
+    <button id="nav-cmd" onclick="showTab('cmd')">Cmd</button>
   </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    const API = "https://payday-kissing-require-gui.trycloudflare.com";
+    const tg = window.Telegram?.WebApp;
+    if (tg) tg.expand();
 
-    const params = new URLSearchParams(window.location.search);
-    const key = params.get("key") || "war";
-    const acc = params.get("acc") || "aman_fill";
-    const targetParam = params.get("target") || "";
-    const infirm = params.get("infirm") || "0";
-    const raw = params.get("t") || "";
+    let currentAcc = "aman_fill";
+    let boostPct = 0;
 
-    document.getElementById("accName").textContent = acc;
-    document.getElementById("infoAcc").textContent = acc;
-    document.getElementById("infoInfirm").textContent = parseInt(infirm, 10).toLocaleString();
-    if (targetParam) document.getElementById("targetInput").value = targetParam;
-
-    const labelMap = {
-      t5inf: "T5 Infantry", t4inf: "T4 Infantry", t3inf: "T3 Infantry", t2inf: "T2 Infantry", t1inf: "T1 Infantry",
-      t5rng: "T5 Ranged",   t4rng: "T4 Ranged",   t3rng: "T3 Ranged",   t2rng: "T2 Ranged",   t1rng: "T1 Ranged",
-      t5cav: "T5 Cavalry",  t4cav: "T4 Cavalry",  t3cav: "T3 Cavalry",  t2cav: "T2 Cavalry",  t1cav: "T1 Cavalry",
-      t5siege: "T5 Siege",  t4siege: "T4 Siege",  t3siege: "T3 Siege",  t2siege: "T2 Siege",  t1siege: "T1 Siege"
-    };
-
-    const items = [];
-    let grandMax = 0;
-    if (raw) {
-      raw.split(",").forEach(pair => {
-        const [code, cntStr] = pair.split(":");
-        const max = parseInt(cntStr || "0", 10);
-        if (code && max > 0) {
-          items.push({ code, label: labelMap[code] || code.toUpperCase(), max, val: 0 });
-          grandMax += max;
-        }
-      });
+    function log(msg) {
+      const box = document.getElementById("logBox");
+      const time = new Date().toLocaleTimeString();
+      box.textContent = `[${time}] ${msg}\n` + box.textContent;
     }
-    document.getElementById("infoTotal").textContent = grandMax.toLocaleString();
 
     function showTab(name) {
-      ["dash", "troops", "deploy"].forEach(t => {
+      ["dash", "deploy", "members", "cmd"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("active", t === name);
         document.getElementById(`nav-${t}`).classList.toggle("active", t === name);
       });
     }
 
-    function updateHeader() {
-      const sum = items.reduce((a, b) => a + b.val, 0);
-      document.getElementById("totalSummary").textContent = `Selected: ${sum.toLocaleString()} / ${grandMax.toLocaleString()}`;
+    function onAccChange() {
+      currentAcc = document.getElementById("accSelect").value;
+      document.getElementById("accTitle").textContent = currentAcc;
+      log(`Switched account -> ${currentAcc}`);
     }
 
-    function setVal(idx, v) {
-      v = Math.max(0, Math.min(items[idx].max, parseInt(v || "0", 10) || 0));
-      items[idx].val = v;
-      document.getElementById(`range_${idx}`).value = v;
-      document.getElementById(`input_${idx}`).value = v;
-      updateHeader();
+    function setBoost(pct) {
+      boostPct = pct;
+      [0, 20, 50].forEach(p => {
+        document.getElementById(`boost-${p}`).classList.toggle("active", p === pct);
+      });
+      updateCap();
     }
 
-    function render() {
-      const sumEl = document.getElementById("troopsSummary");
-      const listEl = document.getElementById("troopsList");
-      if (!items.length) {
-        sumEl.innerHTML = `<div class="empty">No troops available at home.</div>`;
-        listEl.innerHTML = `<div class="empty">No troops available at home.</div>`;
-        updateHeader();
-        return;
+    function updateCap() {
+      const base = Math.max(0, parseInt(document.getElementById("baseLimit").value || "200000", 10) || 200000);
+      const eff = Math.floor(base * (1 + boostPct / 100));
+      document.getElementById("effCap").textContent = eff.toLocaleString();
+    }
+
+    async function checkHealth() {
+      try {
+        const r = await fetch(`${API}/health`);
+        const d = await r.json();
+        if (d.ok) {
+          document.getElementById("bridgeStatus").textContent = "LIVE CONNECTED";
+          const b = document.getElementById("statusBadge");
+          b.textContent = "ONLINE"; b.classList.remove("err");
+          loadAccounts();
+        }
+      } catch (e) {
+        document.getElementById("bridgeStatus").textContent = "Bridge offline";
+        const b = document.getElementById("statusBadge");
+        b.textContent = "OFFLINE"; b.classList.add("err");
+        log("Bridge error: " + e.message);
       }
-      sumEl.innerHTML = items.map(it =>
-        `<div class="stat-row"><span>${it.label}</span><strong>${it.max.toLocaleString()}</strong></div>`
-      ).join("");
-      listEl.innerHTML = items.map((it, i) => `
-        <div class="card">
-          <div class="troop-top">
-            <div>
-              <div class="troop-name">${it.label}</div>
-              <div class="troop-avail">Available: ${it.max.toLocaleString()}</div>
-            </div>
-            <input class="troop-input" type="number" id="input_${i}" min="0" max="${it.max}" value="${it.val}"
-                   oninput="setVal(${i}, this.value)" />
-          </div>
-          <div class="slider-row">
-            <button class="pm-btn" onclick="setVal(${i}, items[${i}].val - 5000)">-</button>
-            <input type="range" id="range_${i}" min="0" max="${it.max}" value="${it.val}"
-                   oninput="setVal(${i}, this.value)" />
-            <button class="pm-btn" onclick="setVal(${i}, items[${i}].val + 5000)">+</button>
-            <button class="max-btn" onclick="setVal(${i}, items[${i}].max)">MAX</button>
-          </div>
-        </div>
-      `).join("");
-      updateHeader();
     }
 
-    function clearAll() { items.forEach((_, i) => setVal(i, 0)); }
-
-    function sendPower(action) {
-      tg.sendData(JSON.stringify({ action: "power", power: action, key, acc }));
-      tg.close();
+    async function loadAccounts() {
+      try {
+        const r = await fetch(`${API}/api/accounts?key=war`);
+        const d = await r.json();
+        if (d.ok && d.data) {
+          const sel = document.getElementById("accSelect");
+          const list = Array.isArray(d.data) ? d.data : (d.data.accounts || Object.keys(d.data));
+          if (list.length) {
+            sel.innerHTML = "";
+            list.forEach(item => {
+              const name = typeof item === "string" ? item : (item.name || item.account || item.id);
+              if (name) {
+                const opt = document.createElement("option");
+                opt.value = name; opt.textContent = name;
+                sel.appendChild(opt);
+              }
+            });
+            currentAcc = sel.value;
+            document.getElementById("accTitle").textContent = currentAcc;
+            log(`Loaded ${sel.options.length} live accounts.`);
+          }
+        }
+      } catch (e) {
+        log("Accounts load failed: " + e.message);
+      }
     }
 
-    function deployNow() {
+    async function sendPower(action) {
+      log(`Sending ${action.toUpperCase()} to ${currentAcc}...`);
+      try {
+        const r = await fetch(`${API}/api/${currentAcc}/${action}?key=war`, { method: "POST" });
+        const d = await r.json();
+        log(d.ok ? `${action.toUpperCase()} OK (${d.status})` : `Error: ${d.error}`);
+      } catch (e) { log("Error: " + e.message); }
+    }
+
+    async function sendCmd(text) {
+      log(`Sending "${text}" -> ${currentAcc}...`);
+      try {
+        const r = await fetch(`${API}/api/${currentAcc}/command?key=war`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+        const d = await r.json();
+        log(d.ok ? `CMD OK (${d.status}): ${d.text || "Sent"}` : `Error: ${d.error}`);
+      } catch (e) { log("Error: " + e.message); }
+    }
+
+    function sendReinforce() {
       const target = document.getElementById("targetInput").value.trim();
-      if (!target) { alert("Please enter a target player name."); return; }
-      const troops = {};
-      items.forEach(it => { if (it.val > 0) troops[it.code] = it.val; });
-      tg.sendData(JSON.stringify({ action: "reinforce", key, acc, target, troops }));
-      tg.close();
+      const troops = document.getElementById("reinTroops").value.trim();
+      if (!target) { alert("Enter target player name!"); return; }
+      const cmd = troops ? `#reinforce ${target} ${troops}` : `#reinforce ${target}`;
+      showTab("dash");
+      sendCmd(cmd);
     }
 
-    render();
+    async function loadMembers(refresh) {
+      const el = document.getElementById("membersList");
+      el.innerHTML = `<div style="padding:10px;color:#94a3b8;">Loading guild members...</div>`;
+      try {
+        const r = await fetch(`${API}/api/${currentAcc}/guildmembers?key=war&refresh=${refresh ? 1 : 0}`);
+        const d = await r.json();
+        const members = Array.isArray(d.data) ? d.data : (d.data?.members || []);
+        if (!members.length) { el.innerHTML = `<div style="padding:10px;color:#94a3b8;">No members found.</div>`; return; }
+        el.innerHTML = members.map(m => {
+          const name = typeof m === "string" ? m : (m.name || m.player || JSON.stringify(m));
+          return `<div class="member-item" onclick="pickMember('${name.replace(/'/g, "")}')"><span>${name}</span><span style="color:#fbbf24;">Reinforce</span></div>`;
+        }).join("");
+      } catch (e) {
+        el.innerHTML = `<div style="padding:10px;color:#fca5a5;">Error: ${e.message}</div>`;
+      }
+    }
+
+    function pickMember(name) {
+      document.getElementById("targetInput").value = name;
+      showTab("deploy");
+    }
+
+    function runCustom() {
+      const text = document.getElementById("customCmd").value.trim();
+      if (!text) return;
+      showTab("dash");
+      sendCmd(text);
+    }
+
+    checkHealth();
   </script>
 </body>
 </html>
