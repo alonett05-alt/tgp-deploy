@@ -162,7 +162,8 @@
   </div>
 
   <script>
-    const API = "https://payday-kissing-require-gui.trycloudflare.com";
+    const API = "https://gjode-223-223-140-137.free.pinggy.net";
+    const HEADERS = { "X-Pinggy-No-Screen": "true" };
     const tg = window.Telegram?.WebApp;
     if (tg) tg.expand();
 
@@ -204,7 +205,7 @@
 
     async function checkHealth() {
       try {
-        const r = await fetch(`${API}/health`);
+        const r = await fetch(`${API}/health`, { headers: HEADERS });
         const d = await r.json();
         if (d.ok) {
           document.getElementById("bridgeStatus").textContent = "LIVE CONNECTED";
@@ -222,7 +223,7 @@
 
     async function loadAccounts() {
       try {
-        const r = await fetch(`${API}/api/accounts?key=war`);
+        const r = await fetch(`${API}/api/accounts?key=war`, { headers: HEADERS });
         const d = await r.json();
         if (d.ok && d.data) {
           const sel = document.getElementById("accSelect");
@@ -250,7 +251,7 @@
     async function sendPower(action) {
       log(`Sending ${action.toUpperCase()} to ${currentAcc}...`);
       try {
-        const r = await fetch(`${API}/api/${currentAcc}/${action}?key=war`, { method: "POST" });
+        const r = await fetch(`${API}/api/${currentAcc}/${action}?key=war`, { method: "POST", headers: HEADERS });
         const d = await r.json();
         log(d.ok ? `${action.toUpperCase()} OK (${d.status})` : `Error: ${d.error}`);
       } catch (e) { log("Error: " + e.message); }
@@ -261,7 +262,7 @@
       try {
         const r = await fetch(`${API}/api/${currentAcc}/command?key=war`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { ...HEADERS, "Content-Type": "application/json" },
           body: JSON.stringify({ text })
         });
         const d = await r.json();
@@ -282,7 +283,7 @@
       const el = document.getElementById("membersList");
       el.innerHTML = `<div style="padding:10px;color:#94a3b8;">Loading guild members...</div>`;
       try {
-        const r = await fetch(`${API}/api/${currentAcc}/guildmembers?key=war&refresh=${refresh ? 1 : 0}`);
+        const r = await fetch(`${API}/api/${currentAcc}/guildmembers?key=war&refresh=${refresh ? 1 : 0}`, { headers: HEADERS });
         const d = await r.json();
         const members = Array.isArray(d.data) ? d.data : (d.data?.members || []);
         if (!members.length) { el.innerHTML = `<div style="padding:10px;color:#94a3b8;">No members found.</div>`; return; }
