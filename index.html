@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -60,11 +60,9 @@
     }
     .s-btn.hl { background: #1d4ed8; border-color: #3b82f6; }
 
-    /* Troops & Resource Visual Grid */
+    /* Visual Grid */
     .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .stat-tile {
-      background: #0b1222; border: 1px solid #1e293b; border-radius: 10px; padding: 9px 10px;
-    }
+    .stat-tile { background: #0b1222; border: 1px solid #1e293b; border-radius: 10px; padding: 9px 10px; }
     .st-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
     .st-val { font-size: 15px; color: #f8fafc; font-weight: 800; margin-top: 2px; }
     .troop-pill {
@@ -94,18 +92,10 @@
       padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
 
-    /* Checkboxes for Hell Event Alert */
-    .alert-opt {
-      display: flex; align-items: center; justify-content: space-between;
-      background: #0b1222; border: 1px solid #1e293b; border-radius: 10px;
-      padding: 10px 12px; margin-bottom: 8px; font-size: 13px; font-weight: 600;
-    }
-    .alert-opt input { width: 20px; height: 20px; accent-color: var(--gold); }
-
     /* Log */
     .log-box {
       background: #060a13; border: 1px solid #1e293b; border-radius: 10px; padding: 8px;
-      max-height: 220px; overflow-y: auto; font-size: 13px; line-height: 1.5;
+      max-height: 240px; overflow-y: auto; font-size: 13px; line-height: 1.5;
     }
     .log-item {
       padding: 7px 9px; margin-bottom: 6px; border-radius: 8px; background: #0f172a;
@@ -122,6 +112,14 @@
     .boost-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
     .boost-btn { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; }
     .boost-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+
+    /* Alerts */
+    .alert-opt {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0b1222; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px; font-size: 13px; font-weight: 600;
+    }
+    .alert-opt input { width: 20px; height: 20px; accent-color: var(--gold); }
 
     /* Tabs */
     .tab-page { display: none; }
@@ -155,13 +153,12 @@
 
   <!-- TAB 1: HOME -->
   <div id="tab-home" class="tab-page active">
-    <!-- Live Shield -->
     <div class="card shield-box">
       <div class="card-title">
-        <span>🛡️ লাইভ শিল্ড স্ট্যাটাস</span>
+        <span>🛡️ LIVE SHIELD STATUS</span>
         <button class="mini-btn" onclick="checkLiveShield(true)">Refresh</button>
       </div>
-      <div class="shield-text" id="liveShieldText">⏳ শিল্ড চেক করা হচ্ছে...</div>
+      <div class="shield-text" id="liveShieldText">Checking shield...</div>
       <div class="shield-row">
         <button class="s-btn" onclick="changeShield('4h')">4h</button>
         <button class="s-btn" onclick="changeShield('8h')">8h</button>
@@ -171,21 +168,19 @@
       </div>
     </div>
 
-    <!-- Troops & Resources Visual Card -->
     <div class="card">
       <div class="card-title">
-        <span>⚔️ ট্রুপস ও রিসোর্স (সুন্দর ভিউ)</span>
+        <span>⚔️ TROOPS & RESOURCES</span>
         <button class="mini-btn" onclick="sendCmd('#status')">Load</button>
       </div>
       <div id="visualTroopsBox">
-        <div class="log-item">উপরের <b>Load</b> বা <b>Status</b> বাটনে চাপ দিলে সব ট্রুপস ও রিসোর্স আলাদা আলাদা কার্ডে দেখাবে।</div>
+        <div class="log-item">Tap <b>Load</b> or <b>Status</b> to view resources and troops.</div>
       </div>
     </div>
 
-    <!-- Account Controls -->
     <div class="card">
       <div class="card-title">
-        <span>অ্যাকাউন্ট সিলেক্ট করো</span>
+        <span>SELECT ACCOUNT (LIVE)</span>
         <button class="mini-btn" onclick="checkHealthAndAccounts()">Reload</button>
       </div>
       <select id="accountSelect" onchange="onAccountChange()"></select>
@@ -196,9 +191,8 @@
       </div>
     </div>
 
-    <!-- Quick Buttons -->
     <div class="card">
-      <div class="card-title">কুইক কমান্ডস</div>
+      <div class="card-title">WAR & QUICK COMMANDS</div>
       <div class="grid-3">
         <button class="btn btn-dark" onclick="sendCmd('#status')">Status</button>
         <button class="btn btn-dark" onclick="sendCmd('#shield')">Shield</button>
@@ -212,45 +206,22 @@
       </div>
     </div>
 
-    <!-- Log -->
     <div class="card">
       <div class="card-title">
-        <span>লাইভ রেসপন্স লগ</span>
+        <span>LIVE RESPONSE LOG</span>
         <button class="mini-btn" style="background:#334155;" onclick="clearLog()">Clear</button>
       </div>
       <div class="log-box" id="logBox">
-        <div class="log-item">রেডি! যেকোনো বাটনে চাপ দাও।</div>
+        <div class="log-item">Ready. Tap any button to run live commands.</div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 2: HELL EVENT & ALERTS -->
-  <div id="tab-events" class="tab-page">
-    <div class="card">
-      <div class="card-title">
-        <span>🔥 বর্তমান Hell Event স্ট্যাটাস</span>
-        <button class="mini-btn" onclick="checkHellEvent()">Check</button>
-      </div>
-      <div class="shield-text" id="hellStatusBox" style="color:#facc15;">Check বাটনে চাপ দিয়ে দেখো এখন কোন Hell Event চলছে।</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">🔔 Telegram Hell Event অ্যালার্ট সেটিংস</div>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">যে ইভেন্টগুলো এলে Telegram-এ মেসেজ চাও সেগুলোতে টিক দাও:</p>
-      <label class="alert-opt"><span>🐉 Watcher Medals</span><input type="checkbox" id="al_watcher" /></label>
-      <label class="alert-opt"><span>🐲 Chaos Dragon Medals</span><input type="checkbox" id="al_chaos" /></label>
-      <label class="alert-opt"><span>⏩ Speedups / Research</span><input type="checkbox" id="al_speed" /></label>
-      <label class="alert-opt"><span>💎 Gems / Building / Merging</span><input type="checkbox" id="al_gems" /></label>
-      <button class="btn btn-gold" style="width:100%; margin-top:6px;" onclick="saveHellAlerts()">Alert Save করো</button>
-      <div id="alertSaveMsg" style="font-size:12px; color:#4ade80; margin-top:8px;"></div>
-    </div>
-  </div>
-
-  <!-- TAB 3: DEPLOY (GAME SLIDERS) -->
+  <!-- TAB 2: DEPLOY -->
   <div id="tab-deploy" class="tab-page">
     <div class="card">
-      <div class="card-title">REINFORCE & DEPLOY (স্লাইডার)</div>
-      <input id="reinTarget" type="text" placeholder="কার ক্যাসেল/র‍্যালিতে পাঠাবে? (নাম)" style="margin-bottom:8px;" />
+      <div class="card-title">REINFORCE & MARCH DEPLOY</div>
+      <input id="reinTarget" type="text" placeholder="Target player name (e.g. Aman inf)" style="margin-bottom:8px;" />
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <span style="font-size:12px; color:var(--muted);">Base March Size:</span>
         <input id="baseMarch" type="number" value="200000" oninput="updateMarchCap()" style="width:140px; text-align:right;" />
@@ -283,28 +254,52 @@
     </div>
   </div>
 
+  <!-- TAB 3: MEMBERS -->
+  <div id="tab-members" class="tab-page">
+    <div class="card">
+      <div class="card-title">
+        <span>GUILD MEMBERS</span>
+        <button class="mini-btn" onclick="loadGuildMembers(1)">Refresh</button>
+      </div>
+      <div class="log-box" id="membersList" style="max-height:380px;">
+        <div class="log-item">Tap Refresh to load guild members.</div>
+      </div>
+    </div>
+  </div>
+
   <!-- TAB 4: CHAT -->
   <div id="tab-chat" class="tab-page">
     <div class="card">
       <div class="card-title">
-        <span>গিল্ড চ্যাট</span>
+        <span>GUILD CHAT</span>
         <button class="mini-btn" onclick="loadGuildChat()">Refresh</button>
       </div>
       <div class="log-box" id="chatLog" style="height:260px; max-height:260px;">
-        <div class="log-item">এখান থেকে গিল্ড চ্যাটে মেসেজ পাঠাও।</div>
+        <div class="log-item">Send a message to guild chat below.</div>
       </div>
       <div style="display:flex; gap:8px; margin-top:10px;">
-        <input id="chatInput" type="text" placeholder="মেসেজ লেখো..." />
+        <input id="chatInput" type="text" placeholder="Write message for guild chat..." />
         <button class="btn btn-gold" style="padding:10px 16px;" onclick="sendGuildChat()">Send</button>
       </div>
     </div>
   </div>
 
-  <!-- TAB 5: CMD -->
+  <!-- TAB 5: CMD / EVENTS -->
   <div id="tab-cmd" class="tab-page">
     <div class="card">
-      <div class="card-title">কাস্টম কমান্ড</div>
-      <input id="customCmdInput" type="text" placeholder="যেমন: #shield 24h বা #status" />
+      <div class="card-title">
+        <span>🔥 HELL EVENT STATUS</span>
+        <button class="mini-btn" onclick="checkHellEvent()">Check</button>
+      </div>
+      <div class="shield-text" id="hellStatusBox" style="color:var(--gold);">Tap Check to fetch current Hell Event.</div>
+      <label class="alert-opt"><span>🐉 Watcher Medals</span><input type="checkbox" id="al_watcher" /></label>
+      <label class="alert-opt"><span>🐲 Chaos Dragon Medals</span><input type="checkbox" id="al_chaos" /></label>
+      <button class="btn btn-gold" style="width:100%;" onclick="saveHellAlerts()">Save Alert Preferences</button>
+      <div id="alertSaveMsg" style="font-size:12px; color:#4ade80; margin-top:6px;"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">CUSTOM COMMAND</div>
+      <input id="customCmdInput" type="text" placeholder="e.g. #shield 24h or #status" />
       <button class="btn btn-blue" style="width:100%; margin-top:10px;" onclick="runCustomCmd()">Run Command</button>
     </div>
   </div>
@@ -313,8 +308,8 @@
 <!-- Bottom Nav -->
 <div class="bottom-nav">
   <button class="nav-btn active" onclick="switchTab('home', this)">Home</button>
-  <button class="nav-btn" onclick="switchTab('events', this)">Events</button>
   <button class="nav-btn" onclick="switchTab('deploy', this)">Deploy</button>
+  <button class="nav-btn" onclick="switchTab('members', this)">Members</button>
   <button class="nav-btn" onclick="switchTab('chat', this)">Chat</button>
   <button class="nav-btn" onclick="switchTab('cmd', this)">Cmd</button>
 </div>
@@ -322,8 +317,8 @@
 <!-- Settings Modal -->
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
-    <h3 style="margin-bottom:6px;">⚙ Bridge Server Link</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">নতুন Cloudflare লিংকটা পেস্ট করো (শেষে / দেবে না)।</p>
+    <h3 style="margin-bottom:6px;">Bridge Server Settings</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Paste your active Cloudflare tunnel URL (without trailing slash).</p>
     <input id="bridgeUrlInput" type="text" placeholder="https://xxxx.trycloudflare.com" />
     <div style="display:flex; gap:8px; margin-top:12px;">
       <button class="btn btn-dark" style="flex:1;" onclick="closeSettings()">Cancel</button>
@@ -336,24 +331,24 @@
   if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
 
   const STORAGE_KEY = "tgp_bridge_url";
+  const API_KEY = "war";
   let bridgeUrl = (localStorage.getItem(STORAGE_KEY) || "https://attributes-nearest-filme-suggests.trycloudflare.com").replace(/\/+$/, "");
   let currentAccount = "";
   let boostPct = 0;
 
   function formatPretty(raw) {
-    if (!raw) return "";
+    if (raw === null || raw === undefined) return "";
     let obj = raw;
     if (typeof raw === "string" && raw.trim().startsWith("{")) {
       try { obj = JSON.parse(raw); } catch {}
     }
     let text = typeof obj === "object"
-      ? (obj.reply || obj.message || obj.output || (obj.error ? "❌ " + obj.error : JSON.stringify(obj)))
+      ? (obj.reply || obj.message || obj.output || (obj.error ? "Error: " + obj.error : JSON.stringify(obj)))
       : String(obj);
     text = text.replace(/\\u([\dA-Fa-f]{4})/g, (_, g) => String.fromCharCode(parseInt(g, 16)));
     return text.replace(/\\n/g, "\n").trim();
   }
 
-  // ট্রুপস ও রিসোর্স সুন্দর কার্ডে দেখানোর ফাংশন
   function renderVisualStatus(text) {
     const box = document.getElementById("visualTroopsBox");
     if (!text) return;
@@ -370,17 +365,17 @@
 
     if (food || total || inf) {
       let html = `<div class="stat-grid" style="margin-bottom:8px;">`;
-      if (food) html += `<div class="stat-tile"><div class="st-lbl">🌾 Food</div><div class="st-val">${food}</div></div>`;
-      if (stone) html += `<div class="stat-tile"><div class="st-lbl">🪨 Stone</div><div class="st-val">${stone}</div></div>`;
-      if (wood) html += `<div class="stat-tile"><div class="st-lbl">🪵 Wood</div><div class="st-val">${wood}</div></div>`;
-      if (ore) html += `<div class="stat-tile"><div class="st-lbl">⛏️ Ore</div><div class="st-val">${ore}</div></div>`;
-      if (gold) html += `<div class="stat-tile"><div class="st-lbl">🪙 Gold</div><div class="st-val">${gold}</div></div>`;
-      if (lunite) html += `<div class="stat-tile"><div class="st-lbl">💎 Lunite</div><div class="st-val">${lunite}</div></div>`;
+      if (food) html += `<div class="stat-tile"><div class="st-lbl">Food</div><div class="st-val">${food}</div></div>`;
+      if (stone) html += `<div class="stat-tile"><div class="st-lbl">Stone</div><div class="st-val">${stone}</div></div>`;
+      if (wood) html += `<div class="stat-tile"><div class="st-lbl">Wood</div><div class="st-val">${wood}</div></div>`;
+      if (ore) html += `<div class="stat-tile"><div class="st-lbl">Ore</div><div class="st-val">${ore}</div></div>`;
+      if (gold) html += `<div class="stat-tile"><div class="st-lbl">Gold</div><div class="st-val">${gold}</div></div>`;
+      if (lunite) html += `<div class="stat-tile"><div class="st-lbl">Lunite</div><div class="st-val">${lunite}</div></div>`;
       html += `</div>`;
-      if (total) html += `<div class="troop-pill"><span class="tp-name">🛡️ মোট ট্রুপস</span><span class="tp-cnt">${total}</span></div>`;
-      if (inf) html += `<div class="troop-pill"><span class="tp-name">⚔️ Infantry</span><span class="tp-cnt">${inf}</span></div>`;
-      if (rng) html += `<div class="troop-pill"><span class="tp-name">🏹 Ranged</span><span class="tp-cnt">${rng}</span></div>`;
-      if (cav) html += `<div class="troop-pill"><span class="tp-name">🐎 Cavalry</span><span class="tp-cnt">${cav}</span></div>`;
+      if (total) html += `<div class="troop-pill"><span class="tp-name">Total Troops</span><span class="tp-cnt">${total}</span></div>`;
+      if (inf) html += `<div class="troop-pill"><span class="tp-name">Infantry</span><span class="tp-cnt">${inf}</span></div>`;
+      if (rng) html += `<div class="troop-pill"><span class="tp-name">Ranged</span><span class="tp-cnt">${rng}</span></div>`;
+      if (cav) html += `<div class="troop-pill"><span class="tp-name">Cavalry</span><span class="tp-cnt">${cav}</span></div>`;
       box.innerHTML = html;
     } else {
       box.innerHTML = `<div class="log-item reply">${text}</div>`;
@@ -396,7 +391,7 @@
   }
   function clearLog() { document.getElementById("logBox").innerHTML = `<div class="log-item">Log cleared.</div>`; }
   function setOnline(ok) {
-        document.getElementById("statusBadge").textContent = ok ? "ONLINE" : "OFFLINE";
+    document.getElementById("statusBadge").textContent = ok ? "ONLINE" : "OFFLINE";
     document.getElementById("statusBadge").classList.toggle("online", ok);
     document.getElementById("connSubLabel").textContent = ok ? "LIVE CONNECTED" : "Bridge offline";
   }
@@ -405,7 +400,8 @@
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
     document.getElementById("tab-" + name).classList.add("active");
     btn.classList.add("active");
-    if (name === "events") loadSavedHellAlerts();
+    if (name === "members") loadGuildMembers(0);
+    if (name === "cmd") loadSavedHellAlerts();
   }
   function openSettings() { document.getElementById("bridgeUrlInput").value = bridgeUrl; document.getElementById("settingsModal").classList.add("open"); }
   function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
@@ -414,13 +410,13 @@
     if (!val) return;
     if (!val.startsWith("http")) val = "https://" + val;
     bridgeUrl = val; localStorage.setItem(STORAGE_KEY, bridgeUrl);
-    closeSettings(); checkHealthAndAccounts();
+    closeSettings(); addLog("Saved new link -> " + bridgeUrl); checkHealthAndAccounts();
   }
 
   async function apiFetch(path, options = {}) {
     const res = await fetch(`${bridgeUrl}${path}`, { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
     const text = await res.text();
-    if (text.trim().startsWith("<")) throw new Error(`Endpoint ${path} not found`);
+    if (text.trim().startsWith("<")) throw new Error(`HTTP ${res.status} at ${path}`);
     try { return JSON.parse(text); } catch { return text; }
   }
 
@@ -428,7 +424,7 @@
     try {
       const h = await apiFetch("/health");
       setOnline(Boolean(h && (h.ok === true || String(h).includes("ok"))));
-      const acc = await apiFetch("/accounts");
+      const acc = await apiFetch(`/api/accounts?key=${API_KEY}`);
       const list = Array.isArray(acc) ? acc : (acc.accounts || []);
       const sel = document.getElementById("accountSelect");
       sel.innerHTML = list.map(a => {
@@ -438,58 +434,66 @@
       if (list.length > 0) {
         currentAccount = sel.value;
         document.getElementById("activeAccLabel").textContent = currentAccount;
+        addLog(`Loaded ${list.length} live accounts.`);
         checkLiveShield(false);
       }
     } catch (e) { setOnline(false); addLog("Bridge error: " + e.message, "err"); }
   }
-  function onAccountChange() { currentAccount = document.getElementById("accountSelect").value; document.getElementById("activeAccLabel").textContent = currentAccount; checkLiveShield(true); }
+  function onAccountChange() {
+    currentAccount = document.getElementById("accountSelect").value;
+    document.getElementById("activeAccLabel").textContent = currentAccount;
+    checkLiveShield(true);
+  }
 
   async function sendCmd(cmd, showLog = true) {
-    if (!currentAccount) return addLog("আগে একটা অ্যাকাউন্ট সিলেক্ট করো।", "err");
-    if (showLog) addLog(`Sending "${cmd}"...`);
+    if (!currentAccount) return addLog("Select an account first.", "err");
+    if (showLog) addLog(`Sending "${cmd}" -> ${currentAccount}...`);
     try {
-      const data = await apiFetch("/cmd", { method: "POST", body: JSON.stringify({ account: currentAccount, cmd, command: cmd }) });
+      const data = await apiFetch(`/api/${encodeURIComponent(currentAccount)}/command?key=${API_KEY}`, {
+        method: "POST",
+        body: JSON.stringify({ cmd, command: cmd })
+      });
       const pretty = formatPretty(data);
       if (showLog) addLog(pretty, "reply");
       if (cmd.toLowerCase().startsWith("#shield")) document.getElementById("liveShieldText").textContent = pretty;
       if (cmd.toLowerCase().startsWith("#status") || cmd.toLowerCase().startsWith("#troops")) renderVisualStatus(pretty);
       return pretty;
-    } catch (e) { addLog("Error: " + e.message, "err"); return null; }
+    } catch (e) { addLog("Command error: " + e.message, "err"); return null; }
   }
   async function sendAccountAction(a) { await sendCmd(`#${a}`, true); }
   async function checkLiveShield(log) { const r = await sendCmd("#shield", log); if (r) document.getElementById("liveShieldText").textContent = r; }
   async function changeShield(d) { await sendCmd(`#shield ${d}`, true); }
 
-  // Hell Event
-  async function checkHellEvent() {
-    document.getElementById("hellStatusBox").textContent = "⏳ Hell Event চেক করা হচ্ছে...";
-    const r = await sendCmd("#hell", true);
-    document.getElementById("hellStatusBox").textContent = r || "বট থেকে Hell Event-এর তথ্য পাওয়া যায়নি।";
-  }
-  function loadSavedHellAlerts() {
-    const saved = JSON.parse(localStorage.getItem("hell_alerts") || "{}");
-    ["watcher", "chaos", "speed", "gems"].forEach(k => {
-      document.getElementById("al_" + k).checked = Boolean(saved[k]);
-    });
-  }
-  async function saveHellAlerts() {
-    const cfg = {
-      watcher: document.getElementById("al_watcher").checked,
-      chaos: document.getElementById("al_chaos").checked,
-      speed: document.getElementById("al_speed").checked,
-      gems: document.getElementById("al_gems").checked
-    };
-    localStorage.setItem("hell_alerts", JSON.stringify(cfg));
-    document.getElementById("alertSaveMsg").textContent = "✅ সেভ হয়েছে! (Termux ব্যাকএন্ডে /alerts API থাকলে সাথে সাথে Telegram-এ মেসেজ যাবে।)";
-    try { await apiFetch("/alerts", { method: "POST", body: JSON.stringify(cfg) }); } catch {}
+  // Guild Members (Uses your working /guildmembers endpoint)
+  async function loadGuildMembers(refresh = 0) {
+    const box = document.getElementById("membersList");
+    if (!currentAccount) return box.innerHTML = `<div class="log-item err">No account selected.</div>`;
+    box.innerHTML = `<div class="log-item">Loading guild members...</div>`;
+    try {
+      const data = await apiFetch(`/api/${encodeURIComponent(currentAccount)}/guildmembers?key=${API_KEY}&refresh=${refresh}`);
+      const list = Array.isArray(data) ? data : (data.members || data.data || []);
+      if (list.length > 0) {
+        box.innerHTML = list.map(m => {
+          if (typeof m === "string") return `<div class="log-item reply">${m}</div>`;
+          const name = m.name || m.ign || m.player || JSON.stringify(m);
+          const rank = m.rank ? ` (R${m.rank})` : "";
+          const might = m.might ? ` — ${m.might}` : "";
+          return `<div class="log-item reply">${name}${rank}${might}</div>`;
+        }).join("");
+      } else {
+        box.innerHTML = `<div class="log-item reply">${formatPretty(data)}</div>`;
+      }
+    } catch (e) {
+      box.innerHTML = `<div class="log-item err">Members load error: ${e.message}</div>`;
+    }
   }
 
   // Guild Chat
   async function loadGuildChat() {
     const box = document.getElementById("chatLog");
-    box.innerHTML = `<div class="log-item">⏳ লোড হচ্ছে...</div>`;
+    box.innerHTML = `<div class="log-item">Checking chat...</div>`;
     const r = await sendCmd("#chat", false);
-    box.innerHTML = `<div class="log-item reply">${r || "Guild chat পাওয়া যায়নি। নিচে থেকে #gc মেসেজ পাঠাতে পারো।"}</div>`;
+    box.innerHTML = `<div class="log-item reply">${r || "No guild chat returned. You can send messages below using #gc."}</div>`;
   }
   async function sendGuildChat() {
     const inp = document.getElementById("chatInput");
@@ -498,6 +502,26 @@
     box.innerHTML += `<div class="log-item"><b>You:</b> ${msg}</div>`;
     const r = await sendCmd(`#gc ${msg}`, false);
     if (r) box.innerHTML += `<div class="log-item reply">${r}</div>`;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  // Hell Event
+  async function checkHellEvent() {
+    document.getElementById("hellStatusBox").textContent = "Checking Hell Event...";
+    const r = await sendCmd("#hell", true);
+    document.getElementById("hellStatusBox").textContent = r || "No Hell Event response from bot.";
+  }
+  function loadSavedHellAlerts() {
+    const s = JSON.parse(localStorage.getItem("hell_alerts") || "{}");
+    document.getElementById("al_watcher").checked = Boolean(s.watcher);
+    document.getElementById("al_chaos").checked = Boolean(s.chaos);
+  }
+  function saveHellAlerts() {
+    localStorage.setItem("hell_alerts", JSON.stringify({
+      watcher: document.getElementById("al_watcher").checked,
+      chaos: document.getElementById("al_chaos").checked
+    }));
+    document.getElementById("alertSaveMsg").textContent = "Alert preferences saved.";
   }
 
   // Deploy Sliders
@@ -517,9 +541,9 @@
   }
   function resetSliders() { ["t4inf", "t4rng", "t4cav"].forEach(k => { document.getElementById("s_" + k).value = 0; document.getElementById("v_" + k).textContent = "0"; }); document.getElementById("selTotal").textContent = "0"; }
   async function sendReinforce() {
-    const t = document.getElementById("reinTarget").value.trim(); if (!t) return addLog("আগে টার্গেটের নাম লেখো।", "err");
+    const t = document.getElementById("reinTarget").value.trim(); if (!t) return addLog("Enter target player name.", "err");
     const p = []; ["t4inf", "t4rng", "t4cav"].forEach(k => { const v = parseInt(document.getElementById("s_" + k).value) || 0; if (v > 0) p.push(`${k} ${v}`); });
-    if (!p.length) return addLog("স্লাইডার সরিয়ে ট্রুপস সিলেক্ট করো।", "err");
+    if (!p.length) return addLog("Move sliders to select troops.", "err");
     await sendCmd(`#rein ${t} ${p.join(" ")}`, true);
   }
   function runCustomCmd() { const i = document.getElementById("customCmdInput"); if (i.value.trim()) { sendCmd(i.value.trim(), true); i.value = ""; } }
