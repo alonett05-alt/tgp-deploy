@@ -44,16 +44,30 @@
       padding: 10px; font-family: monospace; font-size: 12px; color: #38bdf8;
       max-height: 220px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
     }
+    .chat-box {
+      background: #020617; border: 1px solid #334155; border-radius: 10px;
+      padding: 10px; height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chat-msg {
+      background: #1e293b; border-radius: 10px; padding: 8px 10px; font-size: 13px;
+      border-left: 3px solid #38bdf8;
+    }
+    .chat-msg.me { border-left-color: #fbbf24; background: #1e293b; }
+    .chat-sender { font-size: 11px; font-weight: 700; color: #fbbf24; margin-bottom: 2px; }
+    .chat-time { font-size: 10px; color: #64748b; float: right; }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input-row input { margin-bottom: 0; flex: 1; }
     .tab-page { display: none; }
     .tab-page.active { display: block; }
     .nav {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: #0f172a; border-top: 1px solid #334155;
-      display: flex; padding: 8px; gap: 6px;
+      display: flex; padding: 8px; gap: 5px;
     }
     .nav button {
-      flex: 1; padding: 10px 4px; border-radius: 10px; border: none;
-      background: #1e293b; color: #94a3b8; font-weight: 700; font-size: 12px; cursor: pointer;
+      flex: 1; padding: 10px 2px; border-radius: 10px; border: none;
+      background: #1e293b; color: #94a3b8; font-weight: 700; font-size: 11px; cursor: pointer;
     }
     .nav button.active { background: #fbbf24; color: #0f172a; }
     .limit-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; color: #cbd5e1; }
@@ -112,6 +126,23 @@
     </div>
   </div>
 
+  <!-- LIVE GUILD CHAT -->
+  <div id="tab-chat" class="tab-page">
+    <div class="card">
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>LIVE GUILD CHAT</span>
+        <button class="btn btn-action" style="flex:0;padding:4px 10px;font-size:11px;" onclick="loadChat()">Refresh</button>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div style="color:#64748b;font-size:12px;text-align:center;margin-top:20px;">Loading guild chat messages...</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Write message for guild chat..." onkeydown="if(event.key==='Enter') sendChat()" />
+        <button class="btn btn-deploy" style="flex:0 0 76px;" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </div>
+
   <!-- DEPLOY / REINFORCE -->
   <div id="tab-deploy" class="tab-page">
     <div class="card">
@@ -155,7 +186,8 @@
   </div>
 
   <div class="nav">
-    <button id="nav-dash" class="active" onclick="showTab('dash')">Dashboard</button>
+    <button id="nav-dash" class="active" onclick="showTab('dash')">Home</button>
+    <button id="nav-chat" onclick="showTab('chat')">Chat</button>
     <button id="nav-deploy" onclick="showTab('deploy')">Deploy</button>
     <button id="nav-members" onclick="showTab('members')">Members</button>
     <button id="nav-cmd" onclick="showTab('cmd')">Cmd</button>
@@ -163,12 +195,12 @@
 
   <script>
     const API = "https://gjode-223-223-140-137.free.pinggy.net";
-    const HEADERS = { "X-Pinggy-No-Screen": "true" };
     const tg = window.Telegram?.WebApp;
     if (tg) tg.expand();
 
     let currentAcc = "aman_fill";
     let boostPct = 0;
+    let chatTimer = null;
 
     function log(msg) {
       const box = document.getElementById("logBox");
@@ -177,10 +209,17 @@
     }
 
     function showTab(name) {
-      ["dash", "deploy", "members", "cmd"].forEach(t => {
+      ["dash", "chat", "deploy", "members", "cmd"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("active", t === name);
         document.getElementById(`nav-${t}`).classList.toggle("active", t === name);
       });
+      if (name === "chat") {
+        loadChat();
+        if (!chatTimer) chatTimer = setInterval(loadChat, 5000);
+      } else if (chatTimer) {
+        clearInterval(chatTimer);
+        chatTimer = null;
+      }
     }
 
     function onAccChange() {
@@ -205,7 +244,7 @@
 
     async function checkHealth() {
       try {
-        const r = await fetch(`${API}/health`, { headers: HEADERS });
+        const r = await fetch(`${API}/health`);
         const d = await r.json();
         if (d.ok) {
           document.getElementById("bridgeStatus").textContent = "LIVE CONNECTED";
@@ -223,7 +262,7 @@
 
     async function loadAccounts() {
       try {
-        const r = await fetch(`${API}/api/accounts?key=war`, { headers: HEADERS });
+        const r = await fetch(`${API}/api/accounts?key=war`);
         const d = await r.json();
         if (d.ok && d.data) {
           const sel = document.getElementById("accSelect");
@@ -251,7 +290,7 @@
     async function sendPower(action) {
       log(`Sending ${action.toUpperCase()} to ${currentAcc}...`);
       try {
-        const r = await fetch(`${API}/api/${currentAcc}/${action}?key=war`, { method: "POST", headers: HEADERS });
+        const r = await fetch(`${API}/api/${currentAcc}/${action}?key=war`, { method: "POST" });
         const d = await r.json();
         log(d.ok ? `${action.toUpperCase()} OK (${d.status})` : `Error: ${d.error}`);
       } catch (e) { log("Error: " + e.message); }
@@ -262,12 +301,53 @@
       try {
         const r = await fetch(`${API}/api/${currentAcc}/command?key=war`, {
           method: "POST",
-          headers: { ...HEADERS, "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text })
         });
         const d = await r.json();
         log(d.ok ? `CMD OK (${d.status}): ${d.text || "Sent"}` : `Error: ${d.error}`);
       } catch (e) { log("Error: " + e.message); }
+    }
+
+    async function loadChat() {
+      const box = document.getElementById("chatBox");
+      try {
+        const r = await fetch(`${API}/api/${currentAcc}/guildchat?key=war`);
+        const d = await r.json();
+        const msgs = Array.isArray(d.data) ? d.data : (d.data?.messages || d.messages || []);
+        if (!msgs.length) {
+          box.innerHTML = `<div style="color:#64748b;font-size:12px;text-align:center;margin-top:20px;">No guild chat messages yet.</div>`;
+          return;
+        }
+        box.innerHTML = msgs.map(m => {
+          const sender = m.sender || m.name || m.author || "Player";
+          const text = m.text || m.message || m.msg || (typeof m === "string" ? m : JSON.stringify(m));
+          const time = m.time || "";
+          const isMe = sender.toLowerCase() === currentAcc.toLowerCase();
+          return `<div class="chat-msg ${isMe ? 'me' : ''}">
+            <div class="chat-sender">${sender}<span class="chat-time">${time}</span></div>
+            <div>${text}</div>
+          </div>`;
+        }).join("");
+        box.scrollTop = box.scrollHeight;
+      } catch (e) {
+        box.innerHTML = `<div style="color:#fca5a5;font-size:12px;padding:8px;">Chat load error: ${e.message}</div>`;
+      }
+    }
+
+    async function sendChat() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      const box = document.getElementById("chatBox");
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      box.innerHTML += `<div class="chat-msg me">
+        <div class="chat-sender">${currentAcc}<span class="chat-time">${now}</span></div>
+        <div>${text}</div>
+      </div>`;
+      box.scrollTop = box.scrollHeight;
+      await sendCmd(text);
     }
 
     function sendReinforce() {
@@ -283,7 +363,7 @@
       const el = document.getElementById("membersList");
       el.innerHTML = `<div style="padding:10px;color:#94a3b8;">Loading guild members...</div>`;
       try {
-        const r = await fetch(`${API}/api/${currentAcc}/guildmembers?key=war&refresh=${refresh ? 1 : 0}`, { headers: HEADERS });
+        const r = await fetch(`${API}/api/${currentAcc}/guildmembers?key=war&refresh=${refresh ? 1 : 0}`);
         const d = await r.json();
         const members = Array.isArray(d.data) ? d.data : (d.data?.members || []);
         if (!members.length) { el.innerHTML = `<div style="padding:10px;color:#94a3b8;">No members found.</div>`; return; }
