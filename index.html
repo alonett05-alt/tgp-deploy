@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -7,321 +7,198 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --card-border: #243354;
-      --text: #f1f5f9;
+      --bg: #080d1a;
+      --card: #121b2f;
+      --border: #243559;
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #2563eb;
-      --success: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --btn-bg: #1e293b;
+      --gold: #facc15;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --red: #dc2626;
+      --btn: #1e293b;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    .container { max-width: 500px; margin: 0 auto; padding: 12px; }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 76px;
-      min-height: 100vh;
+    /* Header */
+    .header {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
     }
-
-    .container {
-      max-width: 500px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-
-    /* Header Status Card */
-    .header-card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .header-title { font-size: 16px; font-weight: 700; color: #facc15; }
-    .header-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .header-right { display: flex; align-items: center; gap: 8px; }
-
+    .h-title { font-size: 16px; font-weight: 800; color: var(--gold); }
+    .h-sub { font-size: 12px; color: var(--muted); }
+    .h-right { display: flex; gap: 8px; align-items: center; }
     .icon-btn {
-      background: var(--btn-bg);
-      border: 1px solid var(--card-border);
-      color: var(--text);
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+      background: var(--btn); border: 1px solid var(--border); color: var(--text);
+      width: 34px; height: 34px; border-radius: 10px; font-size: 16px; cursor: pointer;
     }
-
-    .status-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: #7f1d1d;
-      color: #fca5a5;
-      letter-spacing: 0.4px;
-    }
-    .status-badge.online {
-      background: #064e3b;
-      color: #6ee7b7;
-    }
+    .badge { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: #7f1d1d; color: #fca5a5; }
+    .badge.online { background: #064e3b; color: #6ee7b7; }
 
     /* Cards */
     .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 13px;
-      margin-bottom: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; margin-bottom: 12px;
     }
-    .card-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .card-title {
+      font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase;
+      letter-spacing: 0.6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
     }
 
-    /* Shield Card */
-    .shield-box {
-      background: linear-gradient(135deg, #172554, #131c31);
-      border: 1px solid #2b4580;
+    /* Shield */
+    .shield-box { background: linear-gradient(135deg, #172554, #121b2f); border-color: #2b4580; }
+    .shield-text {
+      font-size: 15px; font-weight: 700; color: #4ade80; background: rgba(8,13,26,0.7);
+      padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(59,130,246,0.25); margin-bottom: 10px;
     }
-    .shield-status-text {
-      font-size: 16px;
-      font-weight: 700;
-      color: #4ade80;
-      margin-bottom: 10px;
-      padding: 8px 10px;
-      background: rgba(15, 23, 42, 0.7);
-      border-radius: 10px;
-      border: 1px solid rgba(59, 130, 246, 0.25);
+    .shield-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .s-btn {
+      background: #1e293b; border: 1px solid #334155; color: #fff; padding: 8px 4px;
+      border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .shield-btn-row {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-    }
-    .shield-btn {
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #fff;
-      padding: 8px 4px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .shield-btn.highlight {
-      background: #1d4ed8;
-      border-color: #3b82f6;
-    }
-    .shield-btn:active { transform: scale(0.96); }
+    .s-btn.hl { background: #1d4ed8; border-color: #3b82f6; }
 
-    .mini-refresh {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
+    /* Troops & Resource Visual Grid */
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat-tile {
+      background: #0b1222; border: 1px solid #1e293b; border-radius: 10px; padding: 9px 10px;
     }
+    .st-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .st-val { font-size: 15px; color: #f8fafc; font-weight: 800; margin-top: 2px; }
+    .troop-pill {
+      background: #0b1222; border: 1px solid #243559; border-radius: 10px; padding: 9px 10px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+    }
+    .tp-name { font-size: 13px; font-weight: 700; }
+    .tp-cnt { font-size: 13px; font-weight: 800; color: var(--gold); }
 
-    /* Controls */
-    select, input, textarea {
-      width: 100%;
-      background: #0f172a;
-      color: var(--text);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      outline: none;
+    /* Inputs & Buttons */
+    select, input {
+      width: 100%; background: #0b1222; color: var(--text); border: 1px solid #334155;
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
     }
-    .row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 8px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
+      border: none; border-radius: 10px; padding: 10px 8px; font-size: 13px; font-weight: 700;
+      color: #fff; cursor: pointer;
     }
-    .btn:active { transform: scale(0.97); }
-    .btn-green { background: #16a34a; }
-    .btn-red { background: #dc2626; }
-    .btn-blue { background: #2563eb; }
-    .btn-dark {
-      background: var(--btn-bg);
-      border: 1px solid #334155;
-      color: #e2e8f0;
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-blue { background: var(--blue); }
+    .btn-gold { background: var(--gold); color: #080d1a; }
+    .btn-dark { background: var(--btn); border: 1px solid #334155; color: #e2e8f0; }
+    .mini-btn {
+      background: var(--blue); color: #fff; border: none; border-radius: 6px;
+      padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
 
-    /* Clean Live Response Log */
+    /* Checkboxes for Hell Event Alert */
+    .alert-opt {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0b1222; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px; font-size: 13px; font-weight: 600;
+    }
+    .alert-opt input { width: 20px; height: 20px; accent-color: var(--gold); }
+
+    /* Log */
     .log-box {
-      background: #070b14;
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-      padding: 10px;
-      max-height: 220px;
-      overflow-y: auto;
-      font-size: 13px;
-      line-height: 1.5;
+      background: #060a13; border: 1px solid #1e293b; border-radius: 10px; padding: 8px;
+      max-height: 220px; overflow-y: auto; font-size: 13px; line-height: 1.5;
     }
-    .log-entry {
-      padding: 6px 8px;
-      border-bottom: 1px solid #131c31;
-      word-break: break-word;
-      white-space: pre-wrap;
+    .log-item {
+      padding: 7px 9px; margin-bottom: 6px; border-radius: 8px; background: #0f172a;
+      border-left: 3px solid #3b82f6; white-space: pre-wrap; word-break: break-word;
     }
-    .log-entry:last-child { border-bottom: none; }
-    .log-time { color: #64748b; font-size: 11px; margin-right: 6px; }
-    .log-reply { color: #4ade80; font-weight: 600; }
-    .log-err { color: #f87171; }
-    .log-info { color: #93c5fd; }
+    .log-item.reply { border-left-color: #22c55e; color: #dcfce7; }
+    .log-item.err { border-left-color: #ef4444; color: #fecaca; }
+    .log-time { font-size: 11px; color: #64748b; display: block; margin-bottom: 2px; }
+
+    /* Sliders */
+    .ts-card { background: #0b1222; border: 1px solid #1e293b; border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; }
+    .ts-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    input[type="range"] { padding: 0; border: none; background: transparent; accent-color: var(--gold); }
+    .boost-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+    .boost-btn { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    .boost-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
 
     /* Tabs */
     .tab-page { display: none; }
     .tab-page.active { display: block; }
-
-    /* Bottom Nav */
     .bottom-nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: #0f172a;
-      border-top: 1px solid #1e293b;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-      z-index: 50;
+      position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; border-top: 1px solid #1e293b;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     }
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 9px 4px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .nav-btn.active {
-      background: #facc15;
-      color: #0b1120;
-    }
+    .nav-btn { background: transparent; border: none; color: var(--muted); font-size: 11px; font-weight: 700; padding: 9px 2px; border-radius: 10px; }
+    .nav-btn.active { background: var(--gold); color: #080d1a; }
 
-    /* Settings Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 420px;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .modal h3 { font-size: 16px; margin-bottom: 8px; }
-    .modal p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    /* Chat Box */
-    .chat-row { display: flex; gap: 8px; margin-top: 10px; }
-    .chat-row input { flex: 1; }
+    /* Modal */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 99; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
   </style>
 </head>
 <body>
-
 <div class="container">
   <!-- Header -->
-  <div class="header-card">
+  <div class="header">
     <div>
-      <div class="header-title" id="activeAccLabel">No Account</div>
-      <div class="header-sub" id="connSubLabel">Bridge offline</div>
+      <div class="h-title" id="activeAccLabel">No Account</div>
+      <div class="h-sub" id="connSubLabel">Bridge offline</div>
     </div>
-    <div class="header-right">
-      <button class="icon-btn" onclick="openSettings()" title="Bridge Settings">⚙</button>
-      <div class="status-badge" id="statusBadge">OFFLINE</div>
+    <div class="h-right">
+      <button class="icon-btn" onclick="openSettings()">⚙</button>
+      <div class="badge" id="statusBadge">OFFLINE</div>
     </div>
   </div>
 
   <!-- TAB 1: HOME -->
   <div id="tab-home" class="tab-page active">
-    <!-- Live Shield Status & Changer -->
+    <!-- Live Shield -->
     <div class="card shield-box">
-      <div class="card-label">
-        <span>🛡️ LIVE SHIELD STATUS</span>
-        <button class="mini-refresh" onclick="checkLiveShield(true)">Refresh</button>
+      <div class="card-title">
+        <span>🛡️ লাইভ শিল্ড স্ট্যাটাস</span>
+        <button class="mini-btn" onclick="checkLiveShield(true)">Refresh</button>
       </div>
-      <div class="shield-status-text" id="liveShieldText">⏳ Checking shield...</div>
-      <div class="shield-btn-row">
-        <button class="shield-btn" onclick="changeShield('4h')">4h</button>
-        <button class="shield-btn" onclick="changeShield('8h')">8h</button>
-        <button class="shield-btn highlight" onclick="changeShield('24h')">24h</button>
-        <button class="shield-btn" onclick="changeShield('3d')">3d</button>
-        <button class="shield-btn" onclick="changeShield('7d')">7d</button>
+      <div class="shield-text" id="liveShieldText">⏳ শিল্ড চেক করা হচ্ছে...</div>
+      <div class="shield-row">
+        <button class="s-btn" onclick="changeShield('4h')">4h</button>
+        <button class="s-btn" onclick="changeShield('8h')">8h</button>
+        <button class="s-btn hl" onclick="changeShield('24h')">24h</button>
+        <button class="s-btn" onclick="changeShield('3d')">3d</button>
+        <button class="s-btn" onclick="changeShield('7d')">7d</button>
       </div>
     </div>
 
-    <!-- Select Account -->
+    <!-- Troops & Resources Visual Card -->
     <div class="card">
-      <div class="card-label">
-        <span>Select Account (Live)</span>
-        <button class="mini-refresh" onclick="checkHealthAndAccounts()">Reload</button>
+      <div class="card-title">
+        <span>⚔️ ট্রুপস ও রিসোর্স (সুন্দর ভিউ)</span>
+        <button class="mini-btn" onclick="sendCmd('#status')">Load</button>
+      </div>
+      <div id="visualTroopsBox">
+        <div class="log-item">উপরের <b>Load</b> বা <b>Status</b> বাটনে চাপ দিলে সব ট্রুপস ও রিসোর্স আলাদা আলাদা কার্ডে দেখাবে।</div>
+      </div>
+    </div>
+
+    <!-- Account Controls -->
+    <div class="card">
+      <div class="card-title">
+        <span>অ্যাকাউন্ট সিলেক্ট করো</span>
+        <button class="mini-btn" onclick="checkHealthAndAccounts()">Reload</button>
       </div>
       <select id="accountSelect" onchange="onAccountChange()"></select>
-      <div class="row-3">
+      <div class="grid-3" style="margin-top:10px;">
         <button class="btn btn-green" onclick="sendAccountAction('start')">Start</button>
         <button class="btn btn-red" onclick="sendAccountAction('stop')">Stop</button>
         <button class="btn btn-blue" onclick="sendAccountAction('restart')">Restart</button>
       </div>
     </div>
 
-    <!-- Quick Commands -->
+    <!-- Quick Buttons -->
     <div class="card">
-      <div class="card-label">War & Quick Commands</div>
+      <div class="card-title">কুইক কমান্ডস</div>
       <div class="grid-3">
         <button class="btn btn-dark" onclick="sendCmd('#status')">Status</button>
         <button class="btn btn-dark" onclick="sendCmd('#shield')">Shield</button>
@@ -335,53 +212,90 @@
       </div>
     </div>
 
-    <!-- Live Response Log -->
+    <!-- Log -->
     <div class="card">
-      <div class="card-label">
-        <span>Live Response Log</span>
-        <button class="mini-refresh" style="background:#334155;" onclick="clearLog()">Clear</button>
+      <div class="card-title">
+        <span>লাইভ রেসপন্স লগ</span>
+        <button class="mini-btn" style="background:#334155;" onclick="clearLog()">Clear</button>
       </div>
       <div class="log-box" id="logBox">
-        <div class="log-entry log-info">Ready. Tap any button to run live commands.</div>
+        <div class="log-item">রেডি! যেকোনো বাটনে চাপ দাও।</div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 2: CHAT -->
-  <div id="tab-chat" class="tab-page">
+  <!-- TAB 2: HELL EVENT & ALERTS -->
+  <div id="tab-events" class="tab-page">
     <div class="card">
-      <div class="card-label">Guild / Custom Chat</div>
-      <div class="log-box" id="chatLog" style="height:260px; max-height:260px;">
-        <div class="log-entry log-info">এখান থেকে সরাসরি কমান্ড বা মেসেজ পাঠাও।</div>
+      <div class="card-title">
+        <span>🔥 বর্তমান Hell Event স্ট্যাটাস</span>
+        <button class="mini-btn" onclick="checkHellEvent()">Check</button>
       </div>
-      <div class="chat-row">
-        <input id="chatInput" type="text" placeholder="#status বা মেসেজ লেখো..." />
-        <button class="btn btn-blue" style="padding:10px 16px;" onclick="sendChat()">Send</button>
-      </div>
+      <div class="shield-text" id="hellStatusBox" style="color:#facc15;">Check বাটনে চাপ দিয়ে দেখো এখন কোন Hell Event চলছে।</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔔 Telegram Hell Event অ্যালার্ট সেটিংস</div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">যে ইভেন্টগুলো এলে Telegram-এ মেসেজ চাও সেগুলোতে টিক দাও:</p>
+      <label class="alert-opt"><span>🐉 Watcher Medals</span><input type="checkbox" id="al_watcher" /></label>
+      <label class="alert-opt"><span>🐲 Chaos Dragon Medals</span><input type="checkbox" id="al_chaos" /></label>
+      <label class="alert-opt"><span>⏩ Speedups / Research</span><input type="checkbox" id="al_speed" /></label>
+      <label class="alert-opt"><span>💎 Gems / Building / Merging</span><input type="checkbox" id="al_gems" /></label>
+      <button class="btn btn-gold" style="width:100%; margin-top:6px;" onclick="saveHellAlerts()">Alert Save করো</button>
+      <div id="alertSaveMsg" style="font-size:12px; color:#4ade80; margin-top:8px;"></div>
     </div>
   </div>
 
-  <!-- TAB 3: DEPLOY -->
+  <!-- TAB 3: DEPLOY (GAME SLIDERS) -->
   <div id="tab-deploy" class="tab-page">
     <div class="card">
-      <div class="card-label">Quick Deploy & Actions</div>
-      <div class="grid-3">
-        <button class="btn btn-dark" onclick="sendCmd('#gather')">Gather</button>
-        <button class="btn btn-dark" onclick="sendCmd('#hunt')">Hunt</button>
-        <button class="btn btn-dark" onclick="sendCmd('#help')">Help</button>
-        <button class="btn btn-dark" onclick="sendCmd('#bank')">Bank</button>
-        <button class="btn btn-dark" onclick="sendCmd('#bal')">Balance</button>
-        <button class="btn btn-dark" onclick="sendCmd('#rss')">RSS</button>
+      <div class="card-title">REINFORCE & DEPLOY (স্লাইডার)</div>
+      <input id="reinTarget" type="text" placeholder="কার ক্যাসেল/র‍্যালিতে পাঠাবে? (নাম)" style="margin-bottom:8px;" />
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; color:var(--muted);">Base March Size:</span>
+        <input id="baseMarch" type="number" value="200000" oninput="updateMarchCap()" style="width:140px; text-align:right;" />
+      </div>
+      <div class="boost-row">
+        <button class="boost-btn active" onclick="setBoost(0, this)">No Boost</button>
+        <button class="boost-btn" onclick="setBoost(20, this)">+20%</button>
+        <button class="boost-btn" onclick="setBoost(50, this)">+50%</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:10px;">
+        <span>Selected: <span id="selTotal" style="color:#4ade80;">0</span></span>
+        <span>Max: <span id="maxCapText" style="color:var(--gold);">200,000</span></span>
+      </div>
+      <div class="ts-card">
+        <div class="ts-head"><span>⚔️ T4 Infantry</span><span id="v_t4inf" style="color:var(--gold);">0</span></div>
+        <input id="s_t4inf" type="range" min="0" max="200000" step="1000" value="0" oninput="onSliderChange('t4inf')" />
+      </div>
+      <div class="ts-card">
+        <div class="ts-head"><span>🏹 T4 Ranged</span><span id="v_t4rng" style="color:var(--gold);">0</span></div>
+        <input id="s_t4rng" type="range" min="0" max="200000" step="1000" value="0" oninput="onSliderChange('t4rng')" />
+      </div>
+      <div class="ts-card">
+        <div class="ts-head"><span>🐎 T4 Cavalry</span><span id="v_t4cav" style="color:var(--gold);">0</span></div>
+        <input id="s_t4cav" type="range" min="0" max="200000" step="1000" value="0" oninput="onSliderChange('t4cav')" />
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn btn-dark" style="width:32%;" onclick="resetSliders()">Reset</button>
+        <button class="btn btn-gold" style="flex:1;" onclick="sendReinforce()">Send Reinforce</button>
       </div>
     </div>
   </div>
 
-  <!-- TAB 4: MEMBERS -->
-  <div id="tab-members" class="tab-page">
+  <!-- TAB 4: CHAT -->
+  <div id="tab-chat" class="tab-page">
     <div class="card">
-      <div class="card-label">Connected Accounts</div>
-      <div id="membersList" class="log-box">
-        <div class="log-entry log-info">কোনো অ্যাকাউন্ট লোড হয়নি।</div>
+      <div class="card-title">
+        <span>গিল্ড চ্যাট</span>
+        <button class="mini-btn" onclick="loadGuildChat()">Refresh</button>
+      </div>
+      <div class="log-box" id="chatLog" style="height:260px; max-height:260px;">
+        <div class="log-item">এখান থেকে গিল্ড চ্যাটে মেসেজ পাঠাও।</div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <input id="chatInput" type="text" placeholder="মেসেজ লেখো..." />
+        <button class="btn btn-gold" style="padding:10px 16px;" onclick="sendGuildChat()">Send</button>
       </div>
     </div>
   </div>
@@ -389,29 +303,29 @@
   <!-- TAB 5: CMD -->
   <div id="tab-cmd" class="tab-page">
     <div class="card">
-      <div class="card-label">Custom Command Runner</div>
+      <div class="card-title">কাস্টম কমান্ড</div>
       <input id="customCmdInput" type="text" placeholder="যেমন: #shield 24h বা #status" />
       <button class="btn btn-blue" style="width:100%; margin-top:10px;" onclick="runCustomCmd()">Run Command</button>
     </div>
   </div>
 </div>
 
-<!-- Bottom Navigation -->
+<!-- Bottom Nav -->
 <div class="bottom-nav">
   <button class="nav-btn active" onclick="switchTab('home', this)">Home</button>
-  <button class="nav-btn" onclick="switchTab('chat', this)">Chat</button>
+  <button class="nav-btn" onclick="switchTab('events', this)">Events</button>
   <button class="nav-btn" onclick="switchTab('deploy', this)">Deploy</button>
-  <button class="nav-btn" onclick="switchTab('members', this)">Members</button>
+  <button class="nav-btn" onclick="switchTab('chat', this)">Chat</button>
   <button class="nav-btn" onclick="switchTab('cmd', this)">Cmd</button>
 </div>
 
 <!-- Settings Modal -->
-<div class="modal-backdrop" id="settingsModal">
+<div class="modal-bg" id="settingsModal">
   <div class="modal">
-    <h3>⚙ Bridge Server Link</h3>
-    <p>Termux-এর নতুন Cloudflare টানেল লিংকটা এখানে পেস্ট করো (শেষে / দেবে না)।</p>
+    <h3 style="margin-bottom:6px;">⚙ Bridge Server Link</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">নতুন Cloudflare লিংকটা পেস্ট করো (শেষে / দেবে না)।</p>
     <input id="bridgeUrlInput" type="text" placeholder="https://xxxx.trycloudflare.com" />
-    <div class="modal-actions">
+    <div style="display:flex; gap:8px; margin-top:12px;">
       <button class="btn btn-dark" style="flex:1;" onclick="closeSettings()">Cancel</button>
       <button class="btn btn-blue" style="flex:1;" onclick="saveSettings()">Save & Connect</button>
     </div>
@@ -419,258 +333,199 @@
 </div>
 
 <script>
-  // Telegram WebApp init
-  if (window.Telegram && Telegram.WebApp) {
-    Telegram.WebApp.ready();
-    Telegram.WebApp.expand();
-  }
+  if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
 
   const STORAGE_KEY = "tgp_bridge_url";
-  const DEFAULT_BRIDGE = "https://attributes-nearest-filme-suggests.trycloudflare.com";
-  let bridgeUrl = (localStorage.getItem(STORAGE_KEY) || DEFAULT_BRIDGE).replace(/\/+$/, "");
+  let bridgeUrl = (localStorage.getItem(STORAGE_KEY) || "https://attributes-nearest-filme-suggests.trycloudflare.com").replace(/\/+$/, "");
   let currentAccount = "";
+  let boostPct = 0;
 
-  // JSON + Unicode ডিকোড করে সুন্দর পরিষ্কার লেখা বানানোর ফাংশন
-  function cleanText(raw) {
-    if (raw === null || raw === undefined) return "";
-    let text = raw;
-
-    if (typeof text === "object") {
-      if (text.reply) text = text.reply;
-      else if (text.message) text = text.message;
-      else if (text.output) text = text.output;
-      else if (text.error) return "❌ " + text.error;
-      else text = JSON.stringify(text);
-    } else if (typeof text === "string") {
-      const trimmed = text.trim();
-      if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-        try {
-          const obj = JSON.parse(trimmed);
-          return cleanText(obj);
-        } catch (e) {}
-      }
+  function formatPretty(raw) {
+    if (!raw) return "";
+    let obj = raw;
+    if (typeof raw === "string" && raw.trim().startsWith("{")) {
+      try { obj = JSON.parse(raw); } catch {}
     }
-
-    // \uXXXX বা surrogate emoji ডিকোড করা
-    return String(text).replace(/\\u([\dA-Fa-f]{4})/g, (_, grp) =>
-      String.fromCharCode(parseInt(grp, 16))
-    );
+    let text = typeof obj === "object"
+      ? (obj.reply || obj.message || obj.output || (obj.error ? "❌ " + obj.error : JSON.stringify(obj)))
+      : String(obj);
+    text = text.replace(/\\u([\dA-Fa-f]{4})/g, (_, g) => String.fromCharCode(parseInt(g, 16)));
+    return text.replace(/\\n/g, "\n").trim();
   }
 
-  function nowTime() {
-    return new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  // ট্রুপস ও রিসোর্স সুন্দর কার্ডে দেখানোর ফাংশন
+  function renderVisualStatus(text) {
+    const box = document.getElementById("visualTroopsBox");
+    if (!text) return;
+    const food = (text.match(/food=([^,\s|]+)/i) || [])[1];
+    const stone = (text.match(/stone=([^,\s|]+)/i) || [])[1];
+    const wood = (text.match(/wood=([^,\s|]+)/i) || [])[1];
+    const ore = (text.match(/ore=([^,\s|]+)/i) || [])[1];
+    const gold = (text.match(/gold=([^,\s|]+)/i) || [])[1];
+    const lunite = (text.match(/lunite=([^,\s|]+)/i) || [])[1];
+    const total = (text.match(/Total troops:\s*([^\n]+)/i) || [])[1];
+    const inf = (text.match(/Inf:\s*([^\n]+)/i) || [])[1];
+    const rng = (text.match(/Range:\s*([^\n]+)/i) || [])[1];
+    const cav = (text.match(/Cav:\s*([^\n]+)/i) || [])[1];
+
+    if (food || total || inf) {
+      let html = `<div class="stat-grid" style="margin-bottom:8px;">`;
+      if (food) html += `<div class="stat-tile"><div class="st-lbl">🌾 Food</div><div class="st-val">${food}</div></div>`;
+      if (stone) html += `<div class="stat-tile"><div class="st-lbl">🪨 Stone</div><div class="st-val">${stone}</div></div>`;
+      if (wood) html += `<div class="stat-tile"><div class="st-lbl">🪵 Wood</div><div class="st-val">${wood}</div></div>`;
+      if (ore) html += `<div class="stat-tile"><div class="st-lbl">⛏️ Ore</div><div class="st-val">${ore}</div></div>`;
+      if (gold) html += `<div class="stat-tile"><div class="st-lbl">🪙 Gold</div><div class="st-val">${gold}</div></div>`;
+      if (lunite) html += `<div class="stat-tile"><div class="st-lbl">💎 Lunite</div><div class="st-val">${lunite}</div></div>`;
+      html += `</div>`;
+      if (total) html += `<div class="troop-pill"><span class="tp-name">🛡️ মোট ট্রুপস</span><span class="tp-cnt">${total}</span></div>`;
+      if (inf) html += `<div class="troop-pill"><span class="tp-name">⚔️ Infantry</span><span class="tp-cnt">${inf}</span></div>`;
+      if (rng) html += `<div class="troop-pill"><span class="tp-name">🏹 Ranged</span><span class="tp-cnt">${rng}</span></div>`;
+      if (cav) html += `<div class="troop-pill"><span class="tp-name">🐎 Cavalry</span><span class="tp-cnt">${cav}</span></div>`;
+      box.innerHTML = html;
+    } else {
+      box.innerHTML = `<div class="log-item reply">${text}</div>`;
+    }
   }
 
   function addLog(msg, type = "info") {
     const box = document.getElementById("logBox");
     const div = document.createElement("div");
-    div.className = "log-entry " + (type === "reply" ? "log-reply" : type === "err" ? "log-err" : "log-info");
-    div.innerHTML = `<span class="log-time">[${nowTime()}]</span>${cleanText(msg)}`;
+    div.className = "log-item " + (type === "reply" ? "reply" : type === "err" ? "err" : "");
+    div.innerHTML = `<span class="log-time">[${new Date().toLocaleTimeString("en-IN")}]</span>${formatPretty(msg)}`;
     box.prepend(div);
   }
-
-  function clearLog() {
-    document.getElementById("logBox").innerHTML = `<div class="log-entry log-info">Log cleared.</div>`;
+  function clearLog() { document.getElementById("logBox").innerHTML = `<div class="log-item">Log cleared.</div>`; }
+  function setOnline(ok) {
+        document.getElementById("statusBadge").textContent = ok ? "ONLINE" : "OFFLINE";
+    document.getElementById("statusBadge").classList.toggle("online", ok);
+    document.getElementById("connSubLabel").textContent = ok ? "LIVE CONNECTED" : "Bridge offline";
   }
-
-  function setOnline(online) {
-    const badge = document.getElementById("statusBadge");
-    const sub = document.getElementById("connSubLabel");
-    if (online) {
-      badge.textContent = "ONLINE";
-      badge.classList.add("online");
-      sub.textContent = "LIVE CONNECTED";
-    } else {
-      badge.textContent = "OFFLINE";
-      badge.classList.remove("online");
-      sub.textContent = "Bridge offline";
-    }
-  }
-
   function switchTab(name, btn) {
     document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
     document.getElementById("tab-" + name).classList.add("active");
     btn.classList.add("active");
+    if (name === "events") loadSavedHellAlerts();
   }
-
-  function openSettings() {
-    document.getElementById("bridgeUrlInput").value = bridgeUrl;
-    document.getElementById("settingsModal").classList.add("open");
-  }
-
-  function closeSettings() {
-    document.getElementById("settingsModal").classList.remove("open");
-  }
-
+  function openSettings() { document.getElementById("bridgeUrlInput").value = bridgeUrl; document.getElementById("settingsModal").classList.add("open"); }
+  function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
   function saveSettings() {
     let val = document.getElementById("bridgeUrlInput").value.trim().replace(/\/+$/, "");
     if (!val) return;
     if (!val.startsWith("http")) val = "https://" + val;
-    bridgeUrl = val;
-    localStorage.setItem(STORAGE_KEY, bridgeUrl);
-    closeSettings();
-    addLog(`Saved new link -> ${bridgeUrl}`, "info");
-    checkHealthAndAccounts();
+    bridgeUrl = val; localStorage.setItem(STORAGE_KEY, bridgeUrl);
+    closeSettings(); checkHealthAndAccounts();
   }
 
   async function apiFetch(path, options = {}) {
-    const res = await fetch(`${bridgeUrl}${path}`, {
-      ...options,
-      headers: { "Content-Type": "application/json", ...(options.headers || {}) }
-    });
+    const res = await fetch(`${bridgeUrl}${path}`, { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
     const text = await res.text();
-    try {
-      return JSON.parse(text);
-    } catch {
-      return text;
-    }
+    if (text.trim().startsWith("<")) throw new Error(`Endpoint ${path} not found`);
+    try { return JSON.parse(text); } catch { return text; }
   }
 
   async function checkHealthAndAccounts() {
     try {
       const h = await apiFetch("/health");
-      if (h && (h.ok === true || h.status === "ok" || String(h).includes("ok"))) {
-        setOnline(true);
-      } else {
-        setOnline(false);
-      }
-
-      const accData = await apiFetch("/accounts");
-      let list = [];
-      if (Array.isArray(accData)) list = accData;
-      else if (accData && Array.isArray(accData.accounts)) list = accData.accounts;
-
+      setOnline(Boolean(h && (h.ok === true || String(h).includes("ok"))));
+      const acc = await apiFetch("/accounts");
+      const list = Array.isArray(acc) ? acc : (acc.accounts || []);
       const sel = document.getElementById("accountSelect");
-      const memBox = document.getElementById("membersList");
-      sel.innerHTML = "";
-      memBox.innerHTML = "";
-
+      sel.innerHTML = list.map(a => {
+        const n = typeof a === "string" ? a : (a.name || a.id);
+        return `<option value="${n}">${n}</option>`;
+      }).join("");
       if (list.length > 0) {
-        list.forEach(a => {
-          const name = typeof a === "string" ? a : (a.name || a.id || a.account);
-          const opt = document.createElement("option");
-          opt.value = name;
-          opt.textContent = name;
-          sel.appendChild(opt);
-
-          const m = document.createElement("div");
-          m.className = "log-entry log-reply";
-          m.textContent = "🟢 " + name;
-          memBox.appendChild(m);
-        });
         currentAccount = sel.value;
         document.getElementById("activeAccLabel").textContent = currentAccount;
-        addLog(`Loaded ${list.length} live accounts.`, "info");
         checkLiveShield(false);
-      } else {
-        memBox.innerHTML = `<div class="log-entry log-info">কোনো লাইভ অ্যাকাউন্ট পাওয়া যায়নি।</div>`;
       }
-    } catch (e) {
-      setOnline(false);
-      addLog("Bridge error: " + (e.message || "Failed to fetch"), "err");
-    }
+    } catch (e) { setOnline(false); addLog("Bridge error: " + e.message, "err"); }
   }
+  function onAccountChange() { currentAccount = document.getElementById("accountSelect").value; document.getElementById("activeAccLabel").textContent = currentAccount; checkLiveShield(true); }
 
-  function onAccountChange() {
-    currentAccount = document.getElementById("accountSelect").value;
-    document.getElementById("activeAccLabel").textContent = currentAccount;
-    checkLiveShield(true);
-  }
-
-  async function sendCmd(cmd, showInLog = true) {
-    if (!currentAccount) {
-      addLog("আগে একটা অ্যাকাউন্ট সিলেক্ট করো।", "err");
-      return null;
-    }
-    if (showInLog) addLog(`Sending "${cmd}" -> ${currentAccount}...`, "info");
+  async function sendCmd(cmd, showLog = true) {
+    if (!currentAccount) return addLog("আগে একটা অ্যাকাউন্ট সিলেক্ট করো।", "err");
+    if (showLog) addLog(`Sending "${cmd}"...`);
     try {
-      const data = await apiFetch("/cmd", {
-        method: "POST",
-        body: JSON.stringify({ account: currentAccount, cmd: cmd, command: cmd })
-      });
-      const pretty = cleanText(data);
-      if (showInLog) addLog(pretty, "reply");
-
-      // যদি শিল্ড সম্পর্কিত উত্তর হয় তবে লাইভ শিল্ড কার্ডও আপডেট করো
-      if (cmd.toLowerCase().startsWith("#shield")) {
-        updateShieldCardUI(pretty);
-      }
+      const data = await apiFetch("/cmd", { method: "POST", body: JSON.stringify({ account: currentAccount, cmd, command: cmd }) });
+      const pretty = formatPretty(data);
+      if (showLog) addLog(pretty, "reply");
+      if (cmd.toLowerCase().startsWith("#shield")) document.getElementById("liveShieldText").textContent = pretty;
+      if (cmd.toLowerCase().startsWith("#status") || cmd.toLowerCase().startsWith("#troops")) renderVisualStatus(pretty);
       return pretty;
-    } catch (e) {
-      addLog("Command error: " + (e.message || "Failed"), "err");
-      return null;
-    }
+    } catch (e) { addLog("Error: " + e.message, "err"); return null; }
+  }
+  async function sendAccountAction(a) { await sendCmd(`#${a}`, true); }
+  async function checkLiveShield(log) { const r = await sendCmd("#shield", log); if (r) document.getElementById("liveShieldText").textContent = r; }
+  async function changeShield(d) { await sendCmd(`#shield ${d}`, true); }
+
+  // Hell Event
+  async function checkHellEvent() {
+    document.getElementById("hellStatusBox").textContent = "⏳ Hell Event চেক করা হচ্ছে...";
+    const r = await sendCmd("#hell", true);
+    document.getElementById("hellStatusBox").textContent = r || "বট থেকে Hell Event-এর তথ্য পাওয়া যায়নি।";
+  }
+  function loadSavedHellAlerts() {
+    const saved = JSON.parse(localStorage.getItem("hell_alerts") || "{}");
+    ["watcher", "chaos", "speed", "gems"].forEach(k => {
+      document.getElementById("al_" + k).checked = Boolean(saved[k]);
+    });
+  }
+  async function saveHellAlerts() {
+    const cfg = {
+      watcher: document.getElementById("al_watcher").checked,
+      chaos: document.getElementById("al_chaos").checked,
+      speed: document.getElementById("al_speed").checked,
+      gems: document.getElementById("al_gems").checked
+    };
+    localStorage.setItem("hell_alerts", JSON.stringify(cfg));
+    document.getElementById("alertSaveMsg").textContent = "✅ সেভ হয়েছে! (Termux ব্যাকএন্ডে /alerts API থাকলে সাথে সাথে Telegram-এ মেসেজ যাবে।)";
+    try { await apiFetch("/alerts", { method: "POST", body: JSON.stringify(cfg) }); } catch {}
   }
 
-  async function sendAccountAction(action) {
-    if (!currentAccount) return;
-    addLog(`Sending ${action.toUpperCase()} -> ${currentAccount}...`, "info");
-    try {
-      const data = await apiFetch(`/${action}`, {
-        method: "POST",
-        body: JSON.stringify({ account: currentAccount })
-      });
-      addLog(cleanText(data), "reply");
-    } catch (e) {
-      sendCmd(`#${action}`);
-    }
+  // Guild Chat
+  async function loadGuildChat() {
+    const box = document.getElementById("chatLog");
+    box.innerHTML = `<div class="log-item">⏳ লোড হচ্ছে...</div>`;
+    const r = await sendCmd("#chat", false);
+    box.innerHTML = `<div class="log-item reply">${r || "Guild chat পাওয়া যায়নি। নিচে থেকে #gc মেসেজ পাঠাতে পারো।"}</div>`;
+  }
+  async function sendGuildChat() {
+    const inp = document.getElementById("chatInput");
+    const msg = inp.value.trim(); if (!msg) return; inp.value = "";
+    const box = document.getElementById("chatLog");
+    box.innerHTML += `<div class="log-item"><b>You:</b> ${msg}</div>`;
+    const r = await sendCmd(`#gc ${msg}`, false);
+    if (r) box.innerHTML += `<div class="log-item reply">${r}</div>`;
   }
 
-  function updateShieldCardUI(text) {
-    const el = document.getElementById("liveShieldText");
-    el.textContent = text || "No shield reply";
-    const lower = (text || "").toLowerCase();
-    if (lower.includes("down") || lower.includes("no shield") || lower.includes("expired") || lower.includes("❌")) {
-      el.style.color = "#f87171";
-    } else {
-      el.style.color = "#4ade80";
-    }
+  // Deploy Sliders
+  function getMaxCap() { return Math.floor((parseInt(document.getElementById("baseMarch").value) || 200000) * (1 + boostPct / 100)); }
+  function setBoost(p, btn) { boostPct = p; document.querySelectorAll(".boost-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); updateMarchCap(); }
+  function updateMarchCap() {
+    const cap = getMaxCap();
+    document.getElementById("maxCapText").textContent = cap.toLocaleString();
+    ["s_t4inf", "s_t4rng", "s_t4cav"].forEach(id => document.getElementById(id).max = cap);
   }
-
-  async function checkLiveShield(showLog = false) {
-    if (!currentAccount) return;
-        const el = document.getElementById("liveShieldText");
-    el.textContent = "⏳ Checking shield...";
-    const reply = await sendCmd("#shield", showLog);
-    if (reply) updateShieldCardUI(reply);
+  function onSliderChange(k) {
+    const cap = getMaxCap(); const s = document.getElementById("s_" + k);
+    let others = 0; ["t4inf", "t4rng", "t4cav"].forEach(x => { if (x !== k) others += parseInt(document.getElementById("s_" + x).value) || 0; });
+    if (parseInt(s.value) + others > cap) s.value = Math.max(0, cap - others);
+    document.getElementById("v_" + k).textContent = Number(s.value).toLocaleString();
+    document.getElementById("selTotal").textContent = (parseInt(document.getElementById("s_t4inf").value) + parseInt(document.getElementById("s_t4rng").value) + parseInt(document.getElementById("s_t4cav").value)).toLocaleString();
   }
-
-  async function changeShield(duration) {
-    if (!currentAccount) return;
-    const el = document.getElementById("liveShieldText");
-    el.textContent = `⏳ Changing shield (${duration})...`;
-    const reply = await sendCmd(`#shield ${duration}`, true);
-    if (reply) updateShieldCardUI(reply);
+  function resetSliders() { ["t4inf", "t4rng", "t4cav"].forEach(k => { document.getElementById("s_" + k).value = 0; document.getElementById("v_" + k).textContent = "0"; }); document.getElementById("selTotal").textContent = "0"; }
+  async function sendReinforce() {
+    const t = document.getElementById("reinTarget").value.trim(); if (!t) return addLog("আগে টার্গেটের নাম লেখো।", "err");
+    const p = []; ["t4inf", "t4rng", "t4cav"].forEach(k => { const v = parseInt(document.getElementById("s_" + k).value) || 0; if (v > 0) p.push(`${k} ${v}`); });
+    if (!p.length) return addLog("স্লাইডার সরিয়ে ট্রুপস সিলেক্ট করো।", "err");
+    await sendCmd(`#rein ${t} ${p.join(" ")}`, true);
   }
+  function runCustomCmd() { const i = document.getElementById("customCmdInput"); if (i.value.trim()) { sendCmd(i.value.trim(), true); i.value = ""; } }
 
-  async function sendChat() {
-    const input = document.getElementById("chatInput");
-    const msg = input.value.trim();
-    if (!msg) return;
-    input.value = "";
-    const chatBox = document.getElementById("chatLog");
-    chatBox.innerHTML += `<div class="log-entry log-info"><b>You:</b> ${msg}</div>`;
-    const reply = await sendCmd(msg, false);
-    if (reply) {
-      chatBox.innerHTML += `<div class="log-entry log-reply"><b>Bot:</b> ${reply}</div>`;
-    }
-    chatBox.scrollTop = chatBox.scrollHeight;
-  }
-
-  function runCustomCmd() {
-    const input = document.getElementById("customCmdInput");
-    const cmd = input.value.trim();
-    if (!cmd) return;
-    sendCmd(cmd, true);
-    input.value = "";
-  }
-
-  // চালু হওয়ার সাথে সাথে কানেক্ট ও প্রতি ৬০ সেকেন্ডে অটো লাইভ শিল্ড চেক
   checkHealthAndAccounts();
-  setInterval(() => {
-    if (currentAccount) checkLiveShield(false);
-  }, 60000);
+  setInterval(() => { if (currentAccount) checkLiveShield(false); }, 60000);
 </script>
 </body>
 </html>
