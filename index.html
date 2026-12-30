@@ -7,152 +7,239 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #080d1a;
-      --card: #121b2f;
-      --border: #243559;
+      --bg: #050914;
+      --card: rgba(15, 23, 42, 0.92);
+      --card-inner: rgba(8, 13, 26, 0.85);
+      --border: #1e2f4f;
       --text: #f8fafc;
       --muted: #94a3b8;
       --gold: #facc15;
+      --gold-dim: rgba(250, 204, 21, 0.14);
       --blue: #2563eb;
       --green: #16a34a;
       --red: #dc2626;
-      --btn: #1e293b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    body {
+      background: radial-gradient(circle at top, #0f1c3a 0%, #050914 55%);
+      color: var(--text);
+      padding-bottom: 88px;
+      min-height: 100vh;
+    }
     .container { max-width: 500px; margin: 0 auto; padding: 12px; }
 
-    .busy-bar {
-      display: none; position: sticky; top: 0; z-index: 50;
-      background: #1d4ed8; color: #fff; text-align: center;
-      font-size: 12px; font-weight: 800; padding: 7px 10px;
-      border-bottom: 1px solid #3b82f6;
+    /* Command Lock: Dim controls while a command is running */
+    body.is-busy .lockable {
+      opacity: 0.38 !important;
+      filter: brightness(0.55) grayscale(0.25) !important;
+      pointer-events: none !important;
+      transition: all 0.22s ease;
     }
-    .busy-bar.show { display: block; }
-    button:disabled { opacity: 0.45 !important; pointer-events: none; }
+    .busy-bar {
+      display: none; position: sticky; top: 0; z-index: 80;
+      background: linear-gradient(90deg, #1d4ed8, #2563eb, #1d4ed8);
+      color: #fff; font-size: 12px; font-weight: 800; padding: 9px 12px;
+      align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45);
+      border-bottom: 1px solid rgba(147, 197, 253, 0.35);
+    }
+    .busy-bar.show { display: flex; }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     .header {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+      background: linear-gradient(135deg, rgba(23, 37, 84, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid #2b4580; border-radius: 16px;
+      padding: 13px 14px; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
-    .h-title { font-size: 16px; font-weight: 800; color: var(--gold); }
-    .h-sub { font-size: 12px; color: var(--muted); }
+    .h-title { font-size: 17px; font-weight: 900; color: var(--gold); letter-spacing: 0.3px; }
+    .h-sub { font-size: 11px; color: #93c5fd; font-weight: 600; margin-top: 2px; }
     .h-right { display: flex; gap: 8px; align-items: center; }
     .icon-btn {
-      background: var(--btn); border: 1px solid var(--border); color: var(--text);
-      width: 34px; height: 34px; border-radius: 10px; font-size: 16px; cursor: pointer;
+      background: #1e293b; border: 1px solid #334155; color: var(--text);
+      width: 35px; height: 35px; border-radius: 10px; font-size: 16px; cursor: pointer;
     }
-    .badge { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: #7f1d1d; color: #fca5a5; }
-    .badge.online { background: #064e3b; color: #6ee7b7; }
+    .badge {
+      font-size: 10px; font-weight: 900; padding: 5px 10px; border-radius: 999px;
+      background: #7f1d1d; color: #fca5a5; letter-spacing: 0.5px;
+    }
+    .badge.online { background: rgba(6, 78, 59, 0.95); color: #6ee7b7; border: 1px solid #10b981; }
 
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 13px; margin-bottom: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px; margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); transition: all 0.22s ease;
     }
     .card-title {
-      font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase;
-      letter-spacing: 0.6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 800; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.7px;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
     }
 
-    .shield-box { background: linear-gradient(135deg, #172554, #121b2f); border-color: #2b4580; }
+    .shield-box {
+      background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+      border: 1px solid #3b82f6; box-shadow: 0 8px 24px rgba(37, 99, 235, 0.18);
+    }
     .shield-text {
-      font-size: 15px; font-weight: 700; color: #4ade80; background: rgba(8,13,26,0.7);
-      padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(59,130,246,0.25); margin-bottom: 10px;
-      word-break: break-word;
+      font-size: 14px; font-weight: 700; color: #4ade80;
+      background: var(--card-inner); padding: 11px 12px; border-radius: 12px;
+      border: 1px solid rgba(59, 130, 246, 0.3); margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .shield-timer {
+      font-size: 15px; font-weight: 900; color: var(--gold);
+      font-variant-numeric: tabular-nums; background: var(--gold-dim);
+      padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(250, 204, 21, 0.35);
+      white-space: nowrap;
     }
     .shield-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .s-btn {
-      background: #1e293b; border: 1px solid #334155; color: #fff; padding: 8px 4px;
-      border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+      background: #1e293b; border: 1px solid #334155; color: #fff;
+      padding: 9px 4px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .s-btn.hl { background: #1d4ed8; border-color: #3b82f6; }
+    .s-btn.hl { background: linear-gradient(135deg, #1d4ed8, #2563eb); border-color: #60a5fa; }
 
     .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .stat-tile { background: #0b1222; border: 1px solid #1e293b; border-radius: 10px; padding: 9px 10px; }
-    .st-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .st-val { font-size: 15px; color: #f8fafc; font-weight: 800; margin-top: 2px; }
+    .stat-tile { background: var(--card-inner); border: 1px solid #1e293b; border-radius: 12px; padding: 10px 11px; }
+    .st-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .st-val { font-size: 16px; color: #f8fafc; font-weight: 900; margin-top: 2px; }
     .troop-pill {
-      background: #0b1222; border: 1px solid #243559; border-radius: 10px; padding: 9px 10px;
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+      background: var(--card-inner); border: 1px solid #243559; border-radius: 11px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px;
     }
-    .tp-name { font-size: 13px; font-weight: 700; }
+    .tp-name { font-size: 13px; font-weight: 700; color: #e2e8f0; }
     .tp-cnt { font-size: 13px; font-weight: 800; color: var(--gold); text-align: right; }
 
+    /* Live Marches, Auto-Remove Timer & Wings Boost */
+    .march-item {
+      background: var(--card-inner); border: 1px solid #243559; border-radius: 12px;
+      padding: 10px 11px; margin-bottom: 8px;
+    }
+    .march-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .march-dir {
+      font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 6px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .dir-out { background: rgba(234, 179, 8, 0.16); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.35); }
+    .dir-ret { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); }
+    .dir-rally { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .march-timer {
+      font-size: 13px; font-weight: 900; color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      background: rgba(250, 204, 21, 0.14);
+      padding: 2px 7px; border-radius: 6px;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+    .march-info { font-size: 12px; color: #e2e8f0; line-height: 1.45; margin-bottom: 8px; }
+    .wings-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .w-btn {
+      background: #172554; border: 1px solid #3b82f6; color: #93c5fd;
+      padding: 7px 4px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .w-btn.fast { background: #14532d; border-color: #22c55e; color: #86efac; }
+
     select, input {
-      width: 100%; background: #0b1222; color: var(--text); border: 1px solid #334155;
-      border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+      width: 100%; background: var(--card-inner); color: var(--text);
+      border: 1px solid #334155; border-radius: 11px; padding: 11px 12px; font-size: 14px; outline: none;
     }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .btn {
-      border: none; border-radius: 10px; padding: 10px 8px; font-size: 13px; font-weight: 700;
-      color: #fff; cursor: pointer;
+      border: none; border-radius: 11px; padding: 11px 8px; font-size: 13px; font-weight: 800;
+      color: #fff; cursor: pointer; transition: transform 0.1s ease;
     }
-    .btn-green { background: var(--green); }
-    .btn-red { background: var(--red); }
-    .btn-blue { background: var(--blue); }
-    .btn-gold { background: var(--gold); color: #080d1a; }
-    .btn-dark { background: var(--btn); border: 1px solid #334155; color: #e2e8f0; }
+    .btn:active { transform: scale(0.97); }
+    .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .btn-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+    .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .btn-gold { background: linear-gradient(135deg, #facc15, #eab308); color: #050914; }
+    .btn-dark { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
     .mini-btn {
-      background: var(--blue); color: #fff; border: none; border-radius: 6px;
-      padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+      background: #2563eb; color: #fff; border: none; border-radius: 7px;
+      padding: 5px 11px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
     .log-box {
-      background: #060a13; border: 1px solid #1e293b; border-radius: 10px; padding: 8px;
-      max-height: 240px; overflow-y: auto; font-size: 13px; line-height: 1.5;
+      background: #040710; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 8px; max-height: 220px; overflow-y: auto; font-size: 13px; line-height: 1.5;
     }
     .log-item {
-      padding: 7px 9px; margin-bottom: 6px; border-radius: 8px; background: #0f172a;
-      border-left: 3px solid #3b82f6; white-space: pre-wrap; word-break: break-word;
+      padding: 8px 10px; margin-bottom: 6px; border-radius: 9px;
+      background: #0f172a; border-left: 3px solid #3b82f6;
+      white-space: pre-wrap; word-break: break-word;
     }
     .log-item.reply { border-left-color: #22c55e; color: #dcfce7; }
     .log-item.err { border-left-color: #ef4444; color: #fecaca; }
-    .log-time { font-size: 11px; color: #64748b; display: block; margin-bottom: 2px; }
+    .log-time { font-size: 10px; color: #64748b; display: block; margin-bottom: 2px; font-weight: 700; }
+
+    .member-row {
+      background: var(--card-inner); border: 1px solid #1e293b; border-radius: 11px;
+      padding: 10px 11px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px;
+    }
+    .mem-name { font-size: 13px; font-weight: 800; color: #f8fafc; }
+    .mem-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .tier-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 10px 0; }
     .t-tab {
       background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
-      padding: 8px 0; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
+      padding: 8px 0; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .t-tab.active { background: var(--gold); color: #080d1a; border-color: var(--gold); }
-    .ts-card { background: #0b1222; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
-    .ts-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+    .t-tab.active { background: var(--gold); color: #050914; border-color: var(--gold); }
+    .ts-card { background: var(--card-inner); border: 1px solid #1e293b; border-radius: 12px; padding: 11px; margin-bottom: 8px; }
+    .ts-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 8px; }
     input[type="range"] {
       width: 100%; height: 28px; padding: 0; border: none; background: transparent;
       accent-color: var(--gold); touch-action: pan-x; cursor: pointer;
     }
     .boost-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
-    .boost-btn { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    .boost-btn { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 8px 4px; border-radius: 9px; font-size: 12px; font-weight: 800; }
     .boost-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
     .summary-chip {
-      background: #0b1222; border: 1px solid #243559; border-radius: 8px; padding: 8px 10px;
-      font-size: 12px; color: #cbd5e1; margin-bottom: 10px; min-height: 34px;
+      background: var(--card-inner); border: 1px solid #243559; border-radius: 9px;
+      padding: 8px 10px; font-size: 12px; color: #cbd5e1; margin-bottom: 10px; min-height: 36px;
     }
 
     .tab-page { display: none; }
     .tab-page.active { display: block; }
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; border-top: 1px solid #1e293b;
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(11, 18, 34, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid #1e2f4f;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 70;
     }
-    .nav-btn { background: transparent; border: none; color: var(--muted); font-size: 11px; font-weight: 700; padding: 9px 2px; border-radius: 10px; }
-    .nav-btn.active { background: var(--gold); color: #080d1a; }
+    .nav-btn { background: transparent; border: none; color: var(--muted); font-size: 11px; font-weight: 800; padding: 9px 2px; border-radius: 10px; }
+    .nav-btn.active { background: var(--gold); color: #050914; }
 
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 99; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 99; align-items: center; justify-content: center; padding: 16px; }
     .modal-bg.open { display: flex; }
-    .modal { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .modal {
+      width: 100%; max-width: 440px; max-height: 82vh; overflow-y: auto;
+      background: #0f172a; border: 1px solid #2b4580; border-radius: 18px; padding: 16px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+    }
   </style>
 </head>
 <body>
-<div class="busy-bar" id="busyBar">Running command... please wait until finished.</div>
+<div class="busy-bar" id="busyBar">
+  <span class="spinner"></span>
+  <span id="busyText">Running command... please wait</span>
+</div>
+
 <div class="container">
   <div class="header">
     <div>
       <div class="h-title" id="activeAccLabel">Loading...</div>
-      <div class="h-sub" id="connSubLabel">Connecting...</div>
+      <div class="h-sub" id="connSubLabel">Connecting to bridge...</div>
     </div>
     <div class="h-right">
-      <button class="icon-btn" onclick="openSettings()">⚙</button>
+      <button class="icon-btn lockable" onclick="openSettings()">⚙</button>
       <div class="badge" id="statusBadge">OFFLINE</div>
     </div>
   </div>
@@ -161,11 +248,14 @@
   <div id="tab-home" class="tab-page active">
     <div class="card shield-box">
       <div class="card-title">
-        <span>🛡️ LIVE SHIELD STATUS</span>
-        <button class="mini-btn" onclick="checkLiveShield(true)">Refresh</button>
+        <span>🛡️ LIVE SHIELD</span>
+        <button class="mini-btn lockable" onclick="checkLiveShield(true)">Refresh</button>
       </div>
-      <div class="shield-text" id="liveShieldText">Checking shield...</div>
-      <div class="shield-row">
+      <div class="shield-text">
+        <span id="liveShieldText">Checking shield...</span>
+        <span class="shield-timer" id="shieldTimer">--:--:--</span>
+      </div>
+      <div class="shield-row lockable">
         <button class="s-btn" onclick="changeShield('4h')">4h</button>
         <button class="s-btn" onclick="changeShield('8h')">8h</button>
         <button class="s-btn hl" onclick="changeShield('24h')">24h</button>
@@ -176,31 +266,11 @@
 
     <div class="card">
       <div class="card-title">
-        <span>⚔️ TROOPS & RESOURCES</span>
-        <button class="mini-btn" onclick="sendCmd('#status')">Load</button>
+        <span>SELECT ACCOUNT</span>
+        <button class="mini-btn lockable" onclick="checkHealthAndAccounts()">Reload</button>
       </div>
-      <div id="visualTroopsBox">
-        <div class="log-item">Tap <b>Load</b> or <b>Status</b> to view resources and troops.</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>🏥 HEAL & INJURED TROOPS</span>
-        <button class="mini-btn" onclick="sendCmd('#heal')">Check / Heal</button>
-      </div>
-      <div id="healBox">
-        <div class="log-item">Tap <b>Check / Heal</b> to see injured count and RSS needed.</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>SELECT ACCOUNT (LIVE)</span>
-        <button class="mini-btn" onclick="checkHealthAndAccounts()">Reload</button>
-      </div>
-      <select id="accountSelect" onchange="onAccountChange()"></select>
-      <div class="grid-3" style="margin-top:10px;">
+      <select id="accountSelect" class="lockable" onchange="onAccountChange()"></select>
+      <div class="grid-3 lockable" style="margin-top:10px;">
         <button class="btn btn-green" onclick="sendCmd('#start')">Start</button>
         <button class="btn btn-red" onclick="sendCmd('#stop')">Stop</button>
         <button class="btn btn-blue" onclick="sendCmd('#restart')">Restart</button>
@@ -208,17 +278,28 @@
     </div>
 
     <div class="card">
-      <div class="card-title">WAR & QUICK COMMANDS</div>
-      <div class="grid-3">
-        <button class="btn btn-dark" onclick="sendCmd('#status')">Status</button>
-        <button class="btn btn-dark" onclick="sendCmd('#shield')">Shield</button>
-        <button class="btn btn-dark" onclick="sendCmd('#troops')">Troops</button>
-        <button class="btn btn-dark" onclick="sendCmd('#marches')">Marches</button>
-        <button class="btn btn-dark" onclick="sendCmd('#rallies')">Rallies</button>
-        <button class="btn btn-dark" onclick="sendCmd('#recall')">Recall</button>
-        <button class="btn btn-dark" onclick="sendCmd('#heal')">Heal</button>
+      <div class="card-title">WAR & ACCOUNT PANELS</div>
+      <div class="grid-3 lockable">
+        <button class="btn btn-dark" onclick="openPanel('Status & RSS', '#status')">Status</button>
+        <button class="btn btn-dark" onclick="openPanel('Shield Info', '#shield')">Shield</button>
+        <button class="btn btn-dark" onclick="openPanel('Troops Summary', '#troops')">Troops</button>
+        <button class="btn btn-dark" onclick="openPanel('Active Marches', '#marches')">Marches</button>
+        <button class="btn btn-dark" onclick="openPanel('Recall Marches', '#recall')">Recall</button>
+        <button class="btn btn-dark" onclick="openPanel('Heal & Infirmary', '#heal')">Heal</button>
         <button class="btn btn-dark" onclick="sendCmd('#askheal')">Ask Heal</button>
-        <button class="btn btn-dark" onclick="sendCmd('#pos')">Position</button>
+        <button class="btn btn-dark" onclick="openPanel('Bot Position', '#pos')">Position</button>
+        <button class="btn btn-gold" onclick="goRein()">Rein</button>
+      </div>
+    </div>
+
+    <!-- ACTIVE MARCHES & WINGS BOOST (Home Bottom) -->
+    <div class="card">
+      <div class="card-title">
+        <span>➡️ ACTIVE MARCHES & 🪽 WINGS BOOST</span>
+        <button class="mini-btn lockable" onclick="refreshHomeMarches()">Refresh</button>
+      </div>
+      <div id="homeMarchesBox">
+        <div class="log-item">Tap <b>Refresh</b> to see outgoing (➡️), returning (⬅️), and rally (⚔️) marches with live timers.</div>
       </div>
     </div>
 
@@ -228,7 +309,7 @@
         <button class="mini-btn" style="background:#334155;" onclick="clearLog()">Clear</button>
       </div>
       <div class="log-box" id="logBox">
-        <div class="log-item">Ready. One command runs at a time to prevent timeouts.</div>
+        <div class="log-item">Ready. Controls dim automatically while a command is running.</div>
       </div>
     </div>
   </div>
@@ -238,14 +319,14 @@
     <div class="card">
       <div class="card-title">
         <span>REINFORCE MEMBER (T1–T5)</span>
-        <button class="mini-btn" onclick="loadGuildMembers(1)">Sync Members</button>
+        <button class="mini-btn lockable" onclick="loadGuildMembers(1)">Sync Members</button>
       </div>
       <select id="reinMemberSelect" onchange="onReinMemberPick()" style="margin-bottom:8px;">
         <option value="">-- Select guild member --</option>
       </select>
       <input id="reinTarget" type="text" placeholder="Or type player name manually" style="margin-bottom:8px;" />
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:12px; color:var(--muted);">Base March Size:</span>
+        <span style="font-size:12px; color:var(--muted); font-weight:700;">Base March Size:</span>
         <input id="baseMarch" type="number" value="200000" oninput="updateMarchCap()" style="width:140px; text-align:right;" />
       </div>
       <div class="boost-row">
@@ -253,7 +334,7 @@
         <button class="boost-btn" onclick="setBoost(20, this)">+20%</button>
         <button class="boost-btn" onclick="setBoost(50, this)">+50%</button>
       </div>
-      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:6px;">
+      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:800; margin-bottom:6px;">
         <span>Selected: <span id="selTotal" style="color:#4ade80;">0</span></span>
         <span>Max: <span id="maxCapText" style="color:var(--gold);">200,000</span></span>
       </div>
@@ -269,7 +350,7 @@
       <div id="sliderContainer"></div>
       <div class="summary-chip" id="deploySummary">No troops selected yet.</div>
 
-      <div style="display:flex; gap:8px;">
+      <div class="lockable" style="display:flex; gap:8px;">
         <button class="btn btn-dark" style="width:32%;" onclick="resetAllTroops()">Reset</button>
         <button class="btn btn-gold" style="flex:1;" onclick="sendReinforce()">Send Reinforce</button>
       </div>
@@ -281,9 +362,9 @@
     <div class="card">
       <div class="card-title">
         <span>GUILD MEMBERS</span>
-        <button class="mini-btn" onclick="loadGuildMembers(1)">Refresh</button>
+        <button class="mini-btn lockable" onclick="loadGuildMembers(1)">Refresh</button>
       </div>
-      <div class="log-box" id="membersList" style="max-height:380px;">
+      <div id="membersList" style="max-height:460px; overflow-y:auto;">
         <div class="log-item">Tap Refresh to load guild members.</div>
       </div>
     </div>
@@ -294,12 +375,12 @@
     <div class="card">
       <div class="card-title">
         <span>GUILD CHAT</span>
-        <button class="mini-btn" onclick="loadGuildChat()">Refresh</button>
+        <button class="mini-btn lockable" onclick="loadGuildChat()">Refresh</button>
       </div>
       <div class="log-box" id="chatLog" style="height:260px; max-height:260px;">
-        <div class="log-item">Type a message below to send to Guild Chat (#gc).</div>
+        <div class="log-item">Send messages to Guild Chat using the box below (#gc).</div>
       </div>
-      <div style="display:flex; gap:8px; margin-top:10px;">
+      <div class="lockable" style="display:flex; gap:8px; margin-top:10px;">
         <input id="chatInput" type="text" placeholder="Write message for guild chat..." />
         <button class="btn btn-gold" style="padding:10px 16px;" onclick="sendGuildChat()">Send</button>
       </div>
@@ -311,11 +392,12 @@
     <div class="card">
       <div class="card-title">CUSTOM COMMAND</div>
       <input id="customCmdInput" type="text" placeholder="e.g. #shield 24h or #status" />
-      <button class="btn btn-blue" style="width:100%; margin-top:10px;" onclick="runCustomCmd()">Run Command</button>
+      <button class="btn btn-blue lockable" style="width:100%; margin-top:10px;" onclick="runCustomCmd()">Run Command</button>
     </div>
   </div>
 </div>
 
+<!-- Bottom Nav -->
 <div class="bottom-nav">
   <button class="nav-btn active" onclick="switchTab('home', this)">Home</button>
   <button class="nav-btn" onclick="switchTab('rein', this)">Rein</button>
@@ -324,6 +406,18 @@
   <button class="nav-btn" onclick="switchTab('cmd', this)">Cmd</button>
 </div>
 
+<!-- Detail Panel Modal -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 id="detailTitle" style="color:var(--gold);">Details</h3>
+      <button class="mini-btn" style="background:#334155;" onclick="closePanel()">Close</button>
+    </div>
+    <div id="detailBody"><div class="log-item">Loading...</div></div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
     <h3 style="margin-bottom:6px;">Bridge Server Settings</h3>
@@ -346,6 +440,8 @@
   let boostPct = 0;
   let activeTier = "t4";
   let isBusy = false;
+  let shieldSecondsLeft = 0;
+  let activeMarches = [];
 
   const troopState = {
     t1inf: 0, t1rng: 0, t1cav: 0,
@@ -355,50 +451,144 @@
     t5inf: 0, t5rng: 0, t5cav: 0
   };
 
-  function setBusy(state, label = "Running command... please wait.") {
+  function setBusy(state, label = "Running command... please wait") {
     isBusy = state;
-    const bar = document.getElementById("busyBar");
-    bar.textContent = label;
-    bar.classList.toggle("show", state);
-    document.querySelectorAll("button").forEach(b => {
-      if (!b.classList.contains("nav-btn") && !b.classList.contains("t-tab") && !b.classList.contains("boost-btn")) {
-        b.disabled = state;
-      }
-    });
+    document.body.classList.toggle("is-busy", state);
+    document.getElementById("busyText").textContent = label;
+    document.getElementById("busyBar").classList.toggle("show", state);
   }
 
-  function cleanText(raw) {
+  function cleanReply(raw) {
     if (raw === null || raw === undefined) return "";
-    let obj = raw;
-    if (typeof obj === "string") {
-      try { obj = JSON.parse(obj); } catch {}
-    }
-    if (obj && typeof obj === "object" && obj.text) {
-      let inner = obj.text;
-      if (typeof inner === "string") {
-        try { inner = JSON.parse(inner); } catch {}
+    let cur = raw;
+    for (let i = 0; i < 4; i++) {
+      if (typeof cur === "string") {
+        const t = cur.trim();
+        if (t.startsWith("{") || t.startsWith("[")) {
+          try { cur = JSON.parse(t); continue; } catch {}
+        }
+        break;
       }
-      if (inner && typeof inner === "object" && inner.reply) {
-        obj = inner.reply;
-      } else {
-        obj = obj.text;
+      if (cur && typeof cur === "object") {
+        if (cur.reply !== undefined) { cur = cur.reply; continue; }
+        if (cur.text !== undefined) { cur = cur.text; continue; }
+        if (cur.message !== undefined) { cur = cur.message; continue; }
+        if (cur.data && cur.data.note) { cur = cur.data.note; continue; }
+        if (cur.error) { cur = "Error: " + cur.error; break; }
+        cur = JSON.stringify(cur);
+        break;
       }
-    } else if (obj && typeof obj === "object") {
-      obj = obj.reply || obj.message || obj.output || (obj.data && obj.data.note) || obj.error || JSON.stringify(obj);
     }
-    let s = String(obj)
+    return String(cur)
       .replace(/\\"/g, '"')
       .replace(/\\n/g, "\n")
       .replace(/\\-/g, "-")
       .replace(/\\/g, "")
       .replace(/\uFFFD/g, "")
+      .replace(/^\s*[^a-zA-Z0-9\[]+/, "")
       .trim();
-    return s;
   }
 
-  function renderVisualStatus(text) {
-    const box = document.getElementById("visualTroopsBox");
-    if (!text) return;
+  function parseDurationSec(str) {
+    const hms = str.match(/(\d{1,2}):(\d{2}):(\d{2})/);
+    if (hms) return (+hms[1]) * 3600 + (+hms[2]) * 60 + (+hms[3]);
+    const ms = str.match(/(\d{1,2}):(\d{2})/);
+    if (ms) return (+ms[1]) * 60 + (+ms[2]);
+    const h = parseInt((str.match(/(\d+)\s*h/i) || [])[1] || 0);
+    const m = parseInt((str.match(/(\d+)\s*m/i) || [])[1] || 0);
+    const s = parseInt((str.match(/(\d+)\s*s/i) || [])[1] || 0);
+    return h * 3600 + m * 60 + s;
+  }
+
+  function formatSec(sec) {
+    const s = Math.max(0, sec);
+    const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+    const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+    const ss = String(s % 60).padStart(2, "0");
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  function parseShieldTimer(text) {
+    const total = parseDurationSec(text);
+    if (total > 0) shieldSecondsLeft = total;
+  }
+
+  setInterval(() => {
+    const el = document.getElementById("shieldTimer");
+    if (shieldSecondsLeft > 0) {
+      shieldSecondsLeft--;
+      el.textContent = formatSec(shieldSecondsLeft);
+    } else {
+      el.textContent = "--:--:--";
+    }
+
+    if (activeMarches.length > 0) {
+      let changed = false;
+      activeMarches = activeMarches.filter(m => {
+        if (m.sec > 0) {
+          m.sec--;
+          changed = true;
+        }
+        if (m.hasTimer && m.sec <= 0 && !m.isRally) {
+          changed = true;
+          return false;
+        }
+        return true;
+      });
+      if (changed) drawHomeMarches();
+    }
+  }, 1000);
+
+  function drawHomeMarches() {
+    const box = document.getElementById("homeMarchesBox");
+    if (!activeMarches.length) {
+      box.innerHTML = `<div class="log-item">No troops marching or in rally right now.</div>`;
+      return;
+    }
+    box.innerHTML = activeMarches.map(m => {
+      let dirBadge = `<span class="march-dir dir-out">➡️ OUTGOING</span>`;
+      if (m.isRally) dirBadge = `<span class="march-dir dir-rally">⚔️ IN RALLY</span>`;
+      else if (m.isReturn) dirBadge = `<span class="march-dir dir-ret">⬅️ RETURNING</span>`;
+
+      const timerHtml = m.sec > 0
+        ? `<span class="march-timer">${formatSec(m.sec)}</span>`
+        : (m.isRally ? `<span class="march-timer" style="color:#fca5a5;">HOLDING</span>` : "");
+
+      return `
+        <div class="march-item">
+          <div class="march-top">${dirBadge}${timerHtml}</div>
+          <div class="march-info">${m.line}</div>
+          <div class="wings-row lockable">
+            <button class="w-btn" onclick="sendCmd('#wings 25', true)">🪽 +25%</button>
+            <button class="w-btn fast" onclick="sendCmd('#wings 50', true)">🪽 +50%</button>
+            <button class="w-btn" style="background:#3f1d1d; border-color:#ef4444; color:#fca5a5;" onclick="sendCmd('#recall', true)">↩️ Recall</button>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function renderHomeMarches(text) {
+    if (!text || /nothing out/i.test(text) || /no marches/i.test(text)) {
+      activeMarches = [];
+      drawHomeMarches();
+      return;
+    }
+    const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+    activeMarches = lines.map(line => {
+      const isRally = /rally|garrison|rein|camp|wait|hold/i.test(line);
+      const isReturn = /return|back|home/i.test(line);
+      const sec = parseDurationSec(line);
+      return { line, isRally, isReturn, sec, hasTimer: sec > 0 };
+    });
+    drawHomeMarches();
+  }
+
+  async function refreshHomeMarches() {
+    const r = await sendCmd("#marches", true);
+    if (r !== null) renderHomeMarches(r);
+  }
+
+  function buildStatusHTML(text) {
     const food = (text.match(/food=([^,\s|]+)/i) || [])[1];
     const stone = (text.match(/stone=([^,\s|]+)/i) || [])[1];
     const wood = (text.match(/wood=([^,\s|]+)/i) || [])[1];
@@ -411,31 +601,48 @@
     const rng = (text.match(/Range:\s*([^\n]+)/i) || [])[1];
     const cav = (text.match(/Cav:\s*([^\n]+)/i) || [])[1];
 
-    if (food || total || inf) {
-      let html = `<div class="stat-grid" style="margin-bottom:8px;">`;
-      if (food !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Food</div><div class="st-val">${food}</div></div>`;
-      if (stone !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Stone</div><div class="st-val">${stone}</div></div>`;
-      if (wood !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Wood</div><div class="st-val">${wood}</div></div>`;
-      if (ore !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Ore</div><div class="st-val">${ore}</div></div>`;
-      if (gold !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Gold</div><div class="st-val">${gold}</div></div>`;
-      if (lunite !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Lunite</div><div class="st-val">${lunite}</div></div>`;
-      if (anima !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Anima</div><div class="st-val">${anima}</div></div>`;
-      html += `</div>`;
-      if (total) html += `<div class="troop-pill"><span class="tp-name">Total Troops</span><span class="tp-cnt">${total.trim()}</span></div>`;
-            if (inf) html += `<div class="troop-pill"><span class="tp-name">Infantry</span><span class="tp-cnt">${inf.trim()}</span></div>`;
-      if (rng) html += `<div class="troop-pill"><span class="tp-name">Ranged</span><span class="tp-cnt">${rng.trim()}</span></div>`;
-      if (cav) html += `<div class="troop-pill"><span class="tp-name">Cavalry</span><span class="tp-cnt">${cav.trim()}</span></div>`;
-      box.innerHTML = html;
+    if (!food && !total && !inf) return `<div class="log-item reply">${text}</div>`;
+    let html = `<div class="stat-grid" style="margin-bottom:10px;">`;
+    if (food !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Food</div><div class="st-val">${food}</div></div>`;
+    if (stone !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Stone</div><div class="st-val">${stone}</div></div>`;
+    if (wood !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Wood</div><div class="st-val">${wood}</div></div>`;
+    if (ore !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Ore</div><div class="st-val">${ore}</div></div>`;
+    if (gold !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Gold</div><div class="st-val">${gold}</div></div>`;
+    if (lunite !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Lunite</div><div class="st-val">${lunite}</div></div>`;
+    if (anima !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Anima</div><div class="st-val">${anima}</div></div>`;
+    html += `</div>`;
+    if (total) html += `<div class="troop-pill"><span class="tp-name">Total Troops</span><span class="tp-cnt">${total.trim()}</span></div>`;
+    if (inf) html += `<div class="troop-pill"><span class="tp-name">Infantry</span><span class="tp-cnt">${inf.trim()}</span></div>`;
+    if (rng) html += `<div class="troop-pill"><span class="tp-name">Ranged</span><span class="tp-cnt">${rng.trim()}</span></div>`;
+    if (cav) html += `<div class="troop-pill"><span class="tp-name">Cavalry</span><span class="tp-cnt">${cav.trim()}</span></div>`;
+    return html;
+  }
+
+  async function openPanel(title, cmd) {
+    if (isBusy) return;
+    document.getElementById("detailTitle").textContent = title;
+    document.getElementById("detailBody").innerHTML = `<div class="log-item">Loading ${title}...</div>`;
+    document.getElementById("detailModal").classList.add("open");
+    const r = await sendCmd(cmd, true);
+    if (!r) {
+      document.getElementById("detailBody").innerHTML = `<div class="log-item err">Failed to load.</div>`;
+      return;
+    }
+    if (cmd === "#status" || cmd === "#troops") {
+      document.getElementById("detailBody").innerHTML = buildStatusHTML(r);
+    } else if (cmd === "#pos") {
+      document.getElementById("detailBody").innerHTML = `<div class="troop-pill"><span class="tp-name">Bot Location</span><span class="tp-cnt">${r}</span></div>`;
     } else {
-      box.innerHTML = `<div class="log-item reply">${text}</div>`;
+      document.getElementById("detailBody").innerHTML = `<div class="log-item reply">${r}</div>`;
     }
   }
+  function closePanel() { document.getElementById("detailModal").classList.remove("open"); }
 
   function addLog(msg, type = "info") {
     const box = document.getElementById("logBox");
     const div = document.createElement("div");
     div.className = "log-item " + (type === "reply" ? "reply" : type === "err" ? "err" : "");
-    div.innerHTML = `<span class="log-time">[${new Date().toLocaleTimeString("en-IN")}]</span>${cleanText(msg)}`;
+    div.innerHTML = `<span class="log-time">[${new Date().toLocaleTimeString("en-IN")}]</span>${cleanReply(msg)}`;
     box.prepend(div);
   }
   function clearLog() { document.getElementById("logBox").innerHTML = `<div class="log-item">Log cleared.</div>`; }
@@ -452,6 +659,7 @@
     if (name === "members") loadGuildMembers(0);
     if (name === "rein") { renderTierSliders(); if (document.getElementById("reinMemberSelect").options.length <= 1) loadGuildMembers(0); }
   }
+  function goRein() { switchTab("rein", document.querySelectorAll(".nav-btn")[1]); }
   function openSettings() { document.getElementById("bridgeUrlInput").value = bridgeUrl; document.getElementById("settingsModal").classList.add("open"); }
   function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
   function saveSettings() {
@@ -465,7 +673,7 @@
   async function apiFetch(path, options = {}) {
     const res = await fetch(`${bridgeUrl}${path}`, { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
     const text = await res.text();
-    if (text.trim().startsWith("<")) throw new Error(`HTTP ${res.status} at ${path}`);
+    if (text.trim().startsWith("<")) throw new Error(`HTTP ${res.status}`);
     try { return JSON.parse(text); } catch { return text; }
   }
 
@@ -501,21 +709,21 @@
 
   async function sendCmd(cmd, showLog = true) {
     if (!currentAccount) return addLog("Select an account first.", "err");
-    if (isBusy) return;
-    setBusy(true, `Running "${cmd}"... please wait.`);
+    if (isBusy) return null;
+    setBusy(true, `Running "${cmd}"... please wait`);
     if (showLog) addLog(`Sending "${cmd}" -> ${currentAccount}...`);
     try {
       const data = await apiFetch(`/api/${encodeURIComponent(currentAccount)}/command?key=${API_KEY}`, {
         method: "POST",
         body: JSON.stringify({ text: cmd, command: cmd, cmd: cmd, message: cmd })
       });
-      const pretty = cleanText(data);
+      const pretty = cleanReply(data);
       if (showLog) addLog(pretty, "reply");
-      if (cmd.toLowerCase().startsWith("#shield")) document.getElementById("liveShieldText").textContent = pretty;
-      if (cmd.toLowerCase().startsWith("#status") || cmd.toLowerCase().startsWith("#troops")) renderVisualStatus(pretty);
-      if (cmd.toLowerCase().startsWith("#heal")) {
-        document.getElementById("healBox").innerHTML = `<div class="log-item reply">${pretty}</div>`;
+      if (cmd.toLowerCase().startsWith("#shield")) {
+        document.getElementById("liveShieldText").textContent = pretty;
+        parseShieldTimer(pretty);
       }
+      if (cmd.toLowerCase().startsWith("#marches")) renderHomeMarches(pretty);
       return pretty;
     } catch (e) {
       addLog("Error: " + e.message, "err");
@@ -524,10 +732,11 @@
       setBusy(false);
     }
   }
-  async function checkLiveShield(log) { const r = await sendCmd("#shield", log); if (r) document.getElementById("liveShieldText").textContent = r; }
+  async function checkLiveShield(log) { await sendCmd("#shield", log); }
   async function changeShield(d) { await sendCmd(`#shield ${d}`, true); }
 
   async function loadGuildMembers(refresh = 0) {
+    if (isBusy) return;
     const box = document.getElementById("membersList");
     const dd = document.getElementById("reinMemberSelect");
     if (!currentAccount) return;
@@ -537,16 +746,18 @@
       const list = (data && Array.isArray(data.members)) ? data.members : (data && data.data && Array.isArray(data.data.members) ? data.data.members : []);
       if (list.length > 0) {
         box.innerHTML = list.map(m => {
-          const name = typeof m === "string" ? m : (m.name || JSON.stringify(m));
-          return `<div class="log-item reply">${name}</div>`;
+          const name = typeof m === "string" ? m : (m.name || m.ign || "Member");
+          const rank = m.rank ? `Rank R${m.rank}` : "";
+          const safe = name.replace(/'/g, "\\'");
+          return `<div class="member-row"><div><div class="mem-name">${name}</div>${rank ? `<div class="mem-sub">${rank}</div>` : ""}</div><button class="mini-btn" onclick="reinMember('${safe}')">Rein</button></div>`;
         }).join("");
         dd.innerHTML = `<option value="">-- Select guild member (${list.length}) --</option>` +
           list.map(m => {
-            const name = typeof m === "string" ? m : (m.name || "");
+            const name = typeof m === "string" ? m : (m.name || m.ign || "");
             return name ? `<option value="${name}">${name}</option>` : "";
           }).join("");
       } else {
-        box.innerHTML = `<div class="log-item reply">${cleanText(data)}</div>`;
+        box.innerHTML = `<div class="log-item reply">${cleanReply(data)}</div>`;
       }
     } catch (e) {
       box.innerHTML = `<div class="log-item err">Members load error: ${e.message}</div>`;
@@ -556,10 +767,13 @@
     const v = document.getElementById("reinMemberSelect").value;
     if (v) document.getElementById("reinTarget").value = v;
   }
+  function reinMember(name) {
+    document.getElementById("reinTarget").value = name;
+    goRein();
+  }
 
   async function loadGuildChat() {
-    const box = document.getElementById("chatLog");
-    box.innerHTML = `<div class="log-item">Reading guild chat requires a guildchat GET endpoint in bridge_server.py. You can still send messages using the box below (#gc).</div>`;
+    document.getElementById("chatLog").innerHTML = `<div class="log-item">Guild chat read requires a GET endpoint in bridge_server.py. You can send messages below using #gc.</div>`;
   }
   async function sendGuildChat() {
     const inp = document.getElementById("chatInput");
@@ -614,10 +828,7 @@
     const parts = Object.entries(troopState).filter(([, v]) => v > 0).map(([k, v]) => `${k.toUpperCase()}: ${v.toLocaleString()}`);
     document.getElementById("deploySummary").textContent = parts.length ? parts.join("  |  ") : "No troops selected yet.";
   }
-  function resetAllTroops() {
-    Object.keys(troopState).forEach(k => troopState[k] = 0);
-    renderTierSliders();
-  }
+  function resetAllTroops() { Object.keys(troopState).forEach(k => troopState[k] = 0); renderTierSliders(); }
   async function sendReinforce() {
     const t = document.getElementById("reinTarget").value.trim();
     if (!t) return addLog("Select or enter target player name.", "err");
