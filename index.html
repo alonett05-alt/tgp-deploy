@@ -97,11 +97,23 @@
       padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(250, 204, 21, 0.35);
       white-space: nowrap;
     }
+    .fury-bar {
+      margin-bottom: 10px; padding: 8px 10px; border-radius: 10px;
+      font-size: 12px; font-weight: 800; display: flex;
+      justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .fury-bar.on {
+      background: rgba(127, 29, 29, 0.65); border: 1px solid #ef4444; color: #fca5a5;
+    }
+    .fury-bar.off {
+      background: rgba(6, 78, 59, 0.55); border: 1px solid #10b981; color: #6ee7b7;
+    }
     .shield-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .s-btn {
       background: #1e293b; border: 1px solid #334155; color: #fff;
       padding: 9px 4px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
+    .s-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .s-btn.hl { background: linear-gradient(135deg, #1d4ed8, #2563eb); border-color: #60a5fa; }
 
     .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -168,6 +180,7 @@
       color: #fff; cursor: pointer; transition: transform 0.1s ease;
     }
     .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
     .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
@@ -193,14 +206,14 @@
 
     .member-row {
       background: var(--card-inner); border: 1px solid #1e293b; border-radius: 11px;
-      padding: 10px 11px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px;
+      padding: 10px 11px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; gap: 8px;
     }
-    .mem-name { font-size: 13px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; }
-    .mem-sub { font-size: 11px; color: var(--muted); margin-top: 2px; padding-left: 15px; }
-    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; flex-shrink: 0; }
-    .dot-on { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
-    .dot-off { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
-    .dot-unk { background: #64748b; }
+    .mem-name { font-size: 13px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; flex-wrap: wrap; }
+    .mem-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .igg-chip {
+      background: #050914; border: 1px solid #334155; border-radius: 6px;
+      padding: 2px 7px; color: #e2e8f0; font-variant-numeric: tabular-nums; cursor: pointer;
+    }
     .rank-badge {
       font-size: 10px; font-weight: 800; color: var(--gold);
       background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.35);
@@ -278,12 +291,16 @@
         <span id="liveShieldText">Checking shield...</span>
         <span class="shield-timer" id="shieldTimer">--:--:--</span>
       </div>
+      <div class="fury-bar off" id="furyBar">
+        <span id="furyLabel">FURY: CHECKING...</span>
+        <span id="furyTimer">--:--:--</span>
+      </div>
       <div class="shield-row lockable">
-        <button class="s-btn" onclick="changeShield('4h')">4h</button>
-        <button class="s-btn" onclick="changeShield('8h')">8h</button>
-        <button class="s-btn hl" onclick="changeShield('24h')">24h</button>
-        <button class="s-btn" onclick="changeShield('3d')">3d</button>
-        <button class="s-btn" onclick="changeShield('7d')">7d</button>
+        <button class="s-btn shield-dur-btn" onclick="changeShield('4h')">4h</button>
+        <button class="s-btn shield-dur-btn" onclick="changeShield('8h')">8h</button>
+        <button class="s-btn shield-dur-btn hl" onclick="changeShield('24h')">24h</button>
+        <button class="s-btn shield-dur-btn" onclick="changeShield('3d')">3d</button>
+        <button class="s-btn shield-dur-btn" onclick="changeShield('7d')">7d</button>
       </div>
     </div>
 
@@ -304,7 +321,7 @@
       <div class="card-title">WAR & ACCOUNT PANELS</div>
       <div class="grid-3 lockable">
         <button class="btn btn-dark" onclick="openPanel('Status & RSS', '#status')">Status</button>
-        <button class="btn btn-dark" onclick="openPanel('Shield Info', '#shield')">Shield</button>
+        <button class="btn btn-dark" id="shieldPanelBtn" onclick="openPanel('Shield Info', '#shield')">Shield</button>
         <button class="btn btn-dark" onclick="openPanel('Troops Summary', '#troops')">Troops</button>
         <button class="btn btn-dark" onclick="openPanel('Active Marches', '#marches')">Marches</button>
         <button class="btn btn-dark" onclick="openPanel('Recall Marches', '#recall')">Recall</button>
@@ -395,7 +412,7 @@
         <span>🔄 NAME CHANGES / JOIN & LEAVE</span>
         <button class="mini-btn" style="background:#334155;" onclick="clearNameLog()">Clear</button>
       </div>
-      <div class="log-box" id="nameChangeLog" style="max-height:200px;">
+            <div class="log-box" id="nameChangeLog" style="max-height:200px;">
         <div class="log-item">Tap Refresh above to track joined, left, or renamed members by IGG ID.</div>
       </div>
     </div>
@@ -412,7 +429,7 @@
         <div class="log-item">Send messages to Guild Chat using the box below (#gc).</div>
       </div>
       <div class="lockable" style="display:flex; gap:8px; margin-top:10px;">
-                <input id="chatInput" type="text" placeholder="Write message for guild chat..." />
+        <input id="chatInput" type="text" placeholder="Write message for guild chat..." />
         <button class="btn btn-gold" style="padding:10px 16px;" onclick="sendGuildChat()">Send</button>
       </div>
     </div>
@@ -465,12 +482,15 @@
   const MEM_STORE_KEY = "tgp_prev_members";
   const NAME_LOG_KEY = "tgp_name_changes";
   const API_KEY = "war";
-  let bridgeUrl = (localStorage.getItem(STORAGE_KEY) || "https://urban-sink-colony-prepaid.trycloudflare.com").replace(/\/+$/, "");
+  const DEFAULT_BRIDGE_URL = "https://frame-specializing-myspace-counts.trycloudflare.com";
+  let bridgeUrl = (localStorage.getItem(STORAGE_KEY) || DEFAULT_BRIDGE_URL).replace(/\/+$/, "");
   let currentAccount = "";
   let boostPct = 0;
   let activeTier = "t4";
   let isBusy = false;
   let shieldSecondsLeft = 0;
+  let furyActive = false;
+  let furySecondsLeft = 0;
   let activeMarches = [];
 
   const troopState = {
@@ -487,6 +507,15 @@
     t4inf: null, t4rng: null, t4cav: null,
     t5inf: null, t5rng: null, t5cav: null
   };
+
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
   function setBusy(state, label = "Running command... please wait") {
     isBusy = state;
@@ -527,13 +556,13 @@
   }
 
   function parseDurationSec(str) {
-    const hms = str.match(/(\d{1,2}):(\d{2}):(\d{2})/);
+    const hms = String(str).match(/(\d{1,2}):(\d{2}):(\d{2})/);
     if (hms) return (+hms[1]) * 3600 + (+hms[2]) * 60 + (+hms[3]);
-    const ms = str.match(/(\d{1,2}):(\d{2})/);
+    const ms = String(str).match(/(\d{1,2}):(\d{2})/);
     if (ms) return (+ms[1]) * 60 + (+ms[2]);
-    const h = parseInt((str.match(/(\d+)\s*h/i) || [])[1] || 0);
-    const m = parseInt((str.match(/(\d+)\s*m/i) || [])[1] || 0);
-    const s = parseInt((str.match(/(\d+)\s*s/i) || [])[1] || 0);
+    const h = parseInt((String(str).match(/(\d+)\s*h/i) || [])[1] || 0);
+    const m = parseInt((String(str).match(/(\d+)\s*m/i) || [])[1] || 0);
+    const s = parseInt((String(str).match(/(\d+)\s*s/i) || [])[1] || 0);
     return h * 3600 + m * 60 + s;
   }
 
@@ -574,15 +603,36 @@
     if (total > 0) shieldSecondsLeft = total;
   }
 
+  function applyFuryUI(active, remSec) {
+    const nRem = Math.max(0, parseInt(remSec || 0, 10) || 0);
+    furyActive = Boolean(active) || nRem > 0;
+    furySecondsLeft = furyActive ? nRem : 0;
+
+    const bar = document.getElementById("furyBar");
+    const lbl = document.getElementById("furyLabel");
+    const tmr = document.getElementById("furyTimer");
+    if (bar && lbl && tmr) {
+      bar.className = "fury-bar " + (furyActive ? "on" : "off");
+      lbl.textContent = furyActive ? "FURY: ON (SHIELD BLOCKED)" : "FURY: OFF (SHIELD READY)";
+      tmr.textContent = furyActive ? formatSec(furySecondsLeft) : "00:00:00";
+    }
+    document.querySelectorAll(".shield-dur-btn").forEach(btn => { btn.disabled = furyActive; });
+    const spBtn = document.getElementById("shieldPanelBtn");
+    if (spBtn) spBtn.disabled = furyActive;
+  }
+
   setInterval(() => {
     const el = document.getElementById("shieldTimer");
-    if (shieldSecondsLeft > 0) {
-      shieldSecondsLeft--;
-      el.textContent = formatSec(shieldSecondsLeft);
-    } else {
-      el.textContent = "--:--:--";
+    if (el) {
+      if (shieldSecondsLeft > 0) { shieldSecondsLeft--; el.textContent = formatSec(shieldSecondsLeft); }
+      else el.textContent = "--:--:--";
     }
-
+    if (furyActive && furySecondsLeft > 0) {
+      furySecondsLeft--;
+      const ft = document.getElementById("furyTimer");
+      if (ft) ft.textContent = formatSec(furySecondsLeft);
+      if (furySecondsLeft === 0) applyFuryUI(false, 0);
+    }
     if (activeMarches.length > 0) {
       let changed = false;
       activeMarches = activeMarches.filter(m => {
@@ -604,7 +654,6 @@
       let dirBadge = `<span class="march-dir dir-out">➡️ OUTGOING</span>`;
       let cardCls = "march-item";
       let fillCls = "progress-fill";
-
       if (m.isRally) {
         dirBadge = `<span class="march-dir dir-rally">⚔️ RALLY / REIN</span>`;
         cardCls = "march-item rally-card";
@@ -613,17 +662,14 @@
         dirBadge = `<span class="march-dir dir-ret">⬅️ RETURNING</span>`;
         fillCls = "progress-fill ret";
       }
-
       const timerHtml = m.sec > 0
         ? `<span class="march-timer">${formatSec(m.sec)}</span>`
         : (m.isRally ? `<span class="march-timer" style="color:#fca5a5;">HOLDING</span>` : `<span class="march-timer">00:00:00</span>`);
-
       const pct = m.totalSec > 0 ? Math.max(4, Math.min(100, Math.round((m.sec / m.totalSec) * 100))) : 100;
-
       return `
         <div class="${cardCls}">
           <div class="march-top">${dirBadge}${timerHtml}</div>
-          <div class="march-info">${m.line}</div>
+          <div class="march-info">${esc(m.line)}</div>
           <div class="progress-wrap"><div class="${fillCls}" style="width:${pct}%;"></div></div>
           <div class="wings-row lockable">
             <button class="w-btn" onclick="sendCmd('#wings 25', true)">🪽 +25%</button>
@@ -636,9 +682,7 @@
 
   function renderHomeMarches(text) {
     if (!text || /nothing out/i.test(text) || /no marches/i.test(text)) {
-      activeMarches = [];
-      drawHomeMarches();
-      return;
+      activeMarches = []; drawHomeMarches(); return;
     }
     const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
     activeMarches = lines.map(line => {
@@ -668,41 +712,37 @@
     const inf = (text.match(/Inf:\s*([^\n]+)/i) || [])[1];
     const rng = (text.match(/Range:\s*([^\n]+)/i) || [])[1];
     const cav = (text.match(/Cav:\s*([^\n]+)/i) || [])[1];
-
-    if (!food && !total && !inf) return `<div class="log-item reply">${text}</div>`;
+    if (!food && !total && !inf) return `<div class="log-item reply">${esc(text)}</div>`;
     let html = `<div class="stat-grid" style="margin-bottom:10px;">`;
-    if (food !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Food</div><div class="st-val">${food}</div></div>`;
-    if (stone !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Stone</div><div class="st-val">${stone}</div></div>`;
-    if (wood !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Wood</div><div class="st-val">${wood}</div></div>`;
-    if (ore !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Ore</div><div class="st-val">${ore}</div></div>`;
-    if (gold !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Gold</div><div class="st-val">${gold}</div></div>`;
-    if (lunite !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Lunite</div><div class="st-val">${lunite}</div></div>`;
-    if (anima !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Anima</div><div class="st-val">${anima}</div></div>`;
+    if (food !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Food</div><div class="st-val">${esc(food)}</div></div>`;
+    if (stone !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Stone</div><div class="st-val">${esc(stone)}</div></div>`;
+    if (wood !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Wood</div><div class="st-val">${esc(wood)}</div></div>`;
+    if (ore !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Ore</div><div class="st-val">${esc(ore)}</div></div>`;
+    if (gold !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Gold</div><div class="st-val">${esc(gold)}</div></div>`;
+    if (lunite !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Lunite</div><div class="st-val">${esc(lunite)}</div></div>`;
+    if (anima !== undefined) html += `<div class="stat-tile"><div class="st-lbl">Anima</div><div class="st-val">${esc(anima)}</div></div>`;
     html += `</div>`;
-    if (total) html += `<div class="troop-pill"><span class="tp-name">Total Troops</span><span class="tp-cnt">${total.trim()}</span></div>`;
-    if (inf) html += `<div class="troop-pill"><span class="tp-name">Infantry</span><span class="tp-cnt">${inf.trim()}</span></div>`;
-    if (rng) html += `<div class="troop-pill"><span class="tp-name">Ranged</span><span class="tp-cnt">${rng.trim()}</span></div>`;
-    if (cav) html += `<div class="troop-pill"><span class="tp-name">Cavalry</span><span class="tp-cnt">${cav.trim()}</span></div>`;
+    if (total) html += `<div class="troop-pill"><span class="tp-name">Total Troops</span><span class="tp-cnt">${esc(total.trim())}</span></div>`;
+    if (inf) html += `<div class="troop-pill"><span class="tp-name">Infantry</span><span class="tp-cnt">${esc(inf.trim())}</span></div>`;
+    if (rng) html += `<div class="troop-pill"><span class="tp-name">Ranged</span><span class="tp-cnt">${esc(rng.trim())}</span></div>`;
+    if (cav) html += `<div class="troop-pill"><span class="tp-name">Cavalry</span><span class="tp-cnt">${esc(cav.trim())}</span></div>`;
     return html;
   }
 
   async function openPanel(title, cmd) {
     if (isBusy) return;
-    document.getElementById("detailTitle").textContent = title;
-    document.getElementById("detailBody").innerHTML = `<div class="log-item">Loading ${title}...</div>`;
-    document.getElementById("detailModal").classList.add("open");
-    const r = await sendCmd(cmd, true);
-    if (!r) {
-      document.getElementById("detailBody").innerHTML = `<div class="log-item err">Failed to load.</div>`;
+    if (cmd.toLowerCase().startsWith("#shield") && furyActive) {
+      addLog("Fury is ON — shield blocked until Fury is OFF.", "err");
       return;
     }
-    if (cmd === "#status" || cmd === "#troops") {
-      document.getElementById("detailBody").innerHTML = buildStatusHTML(r);
-    } else if (cmd === "#pos") {
-      document.getElementById("detailBody").innerHTML = `<div class="troop-pill"><span class="tp-name">Bot Location</span><span class="tp-cnt">${r}</span></div>`;
-    } else {
-      document.getElementById("detailBody").innerHTML = `<div class="log-item reply">${r}</div>`;
-    }
+    document.getElementById("detailTitle").textContent = title;
+    document.getElementById("detailBody").innerHTML = `<div class="log-item">Loading ${esc(title)}...</div>`;
+    document.getElementById("detailModal").classList.add("open");
+    const r = await sendCmd(cmd, true);
+    if (!r) { document.getElementById("detailBody").innerHTML = `<div class="log-item err">Failed to load.</div>`; return; }
+    if (cmd === "#status" || cmd === "#troops") document.getElementById("detailBody").innerHTML = buildStatusHTML(r);
+    else if (cmd === "#pos") document.getElementById("detailBody").innerHTML = `<div class="troop-pill"><span class="tp-name">Bot Location</span><span class="tp-cnt">${esc(r)}</span></div>`;
+    else document.getElementById("detailBody").innerHTML = `<div class="log-item reply">${esc(r)}</div>`;
   }
   function closePanel() { document.getElementById("detailModal").classList.remove("open"); }
 
@@ -710,7 +750,7 @@
     const box = document.getElementById("logBox");
     const div = document.createElement("div");
     div.className = "log-item " + (type === "reply" ? "reply" : type === "err" ? "err" : "");
-    div.innerHTML = `<span class="log-time">[${new Date().toLocaleTimeString("en-IN")}]</span>${cleanReply(msg)}`;
+    div.innerHTML = `<span class="log-time">[${esc(new Date().toLocaleTimeString("en-IN"))}]</span>${esc(cleanReply(msg))}`;
     box.prepend(div);
   }
   function clearLog() { document.getElementById("logBox").innerHTML = `<div class="log-item">Log cleared.</div>`; }
@@ -726,6 +766,7 @@
     btn.classList.add("active");
     if (name === "members") { renderNameChangeLog(); loadGuildMembers(0); }
     if (name === "rein") { renderTierSliders(); if (document.getElementById("reinMemberSelect").options.length <= 1) loadGuildMembers(0); }
+    if (name === "chat") loadGuildChat();
   }
   function goRein() { switchTab("rein", document.querySelectorAll(".nav-btn")[1]); }
   function openSettings() { document.getElementById("bridgeUrlInput").value = bridgeUrl; document.getElementById("settingsModal").classList.add("open"); }
@@ -757,11 +798,10 @@
       else if (acc && Array.isArray(acc.data)) list = acc.data;
       else if (acc && typeof acc === "object") list = Object.keys(acc).filter(k => k !== "ok");
       if (list.length === 0) list = ["aman_fill"];
-
       const sel = document.getElementById("accountSelect");
       sel.innerHTML = list.map(a => {
         const n = typeof a === "string" ? a : (a.name || a.id || a.account);
-        return `<option value="${n}">${n}</option>`;
+        return `<option value="${esc(n)}">${esc(n)}</option>`;
       }).join("");
       currentAccount = sel.value;
       document.getElementById("activeAccLabel").textContent = currentAccount;
@@ -778,6 +818,11 @@
   async function sendCmd(cmd, showLog = true) {
     if (!currentAccount) return addLog("Select an account first.", "err");
     if (isBusy) return null;
+    if (String(cmd).toLowerCase().startsWith("#shield") && furyActive) {
+      const msg = "Fury is ON — shield blocked until Fury is OFF.";
+      if (showLog) addLog(msg, "err");
+      return null;
+    }
     setBusy(true, `Running "${cmd}"... please wait`);
     if (showLog) addLog(`Sending "${cmd}" -> ${currentAccount}...`);
     try {
@@ -790,35 +835,54 @@
       if (cmd.toLowerCase().startsWith("#shield")) {
         document.getElementById("liveShieldText").textContent = pretty;
         parseShieldTimer(pretty);
+        if (data && typeof data === "object") {
+          applyFuryUI(data.fury_active ?? data.fury ?? data.frenzy_active, data.fury_remaining_sec ?? data.fury_remaining ?? 0);
+        }
       }
-      if (cmd.toLowerCase().startsWith("#status") || cmd.toLowerCase().startsWith("#troops")) {
-        updateOwnedFromText(pretty);
-      }
+      if (cmd.toLowerCase().startsWith("#status") || cmd.toLowerCase().startsWith("#troops")) updateOwnedFromText(pretty);
+            if (cmd.toLowerCase().startsWith("#status") || cmd.toLowerCase().startsWith("#troops")) updateOwnedFromText(pretty);
       if (cmd.toLowerCase().startsWith("#marches")) renderHomeMarches(pretty);
       return pretty;
     } catch (e) {
       addLog("Error: " + e.message, "err");
       return null;
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
-  async function checkLiveShield(log) { await sendCmd("#shield", log); }
-  async function changeShield(d) { await sendCmd(`#shield ${d}`, true); }
+  async function checkLiveShield(log) {
+    if (!currentAccount) return;
+    try {
+      const d = await apiFetch(`/api/${encodeURIComponent(currentAccount)}/shield?key=${API_KEY}`);
+      if (d && typeof d === "object") {
+        const txt = d.text || d.status || "Shield status ready";
+        document.getElementById("liveShieldText").textContent = txt;
+        if (d.remaining && d.remaining !== "--:--:--") {
+          document.getElementById("shieldTimer").textContent = d.remaining;
+          parseShieldTimer(d.remaining);
+        }
+        applyFuryUI(d.fury_active ?? d.fury ?? d.frenzy_active, d.fury_remaining_sec ?? d.fury_remaining ?? 0);
+        if (log) addLog(txt, "reply");
+        return;
+      }
+    } catch {}
+    await sendCmd("#shield", log);
+  }
+  async function changeShield(d) {
+    if (furyActive) { addLog("Fury is ON — shield blocked until Fury is OFF.", "err"); return; }
+    await sendCmd(`#shield ${d}`, true);
+  }
 
   function renderNameChangeLog() {
     const box = document.getElementById("nameChangeLog");
     if (!box) return;
     const logs = JSON.parse(localStorage.getItem(NAME_LOG_KEY) || "[]");
-    if (!logs.length) {
-      box.innerHTML = `<div class="log-item">No changes detected yet.</div>`;
-      return;
-    }
-    box.innerHTML = logs.map(item => `<div class="log-item reply"><span class="log-time">[${item.time}]</span>${item.text}</div>`).join("");
+    if (!logs.length) { box.innerHTML = `<div class="log-item">No changes detected yet.</div>`; return; }
+    box.innerHTML = logs.map(item => `<div class="log-item reply"><span class="log-time">[${esc(item.time)}]</span>${esc(item.text)}</div>`).join("");
   }
-  function clearNameLog() {
-    localStorage.removeItem(NAME_LOG_KEY);
-    renderNameChangeLog();
+  function clearNameLog() { localStorage.removeItem(NAME_LOG_KEY); renderNameChangeLog(); }
+  function copyIgg(igg) {
+    if (!igg || igg === "N/A") return;
+    navigator.clipboard?.writeText(String(igg));
+    addLog(`Copied IGG: ${igg}`, "info");
   }
 
   async function loadGuildMembers(refresh = 0) {
@@ -829,133 +893,91 @@
     box.innerHTML = `<div class="log-item">Loading guild members...</div>`;
     try {
       const data = await apiFetch(`/api/${encodeURIComponent(currentAccount)}/guildmembers?key=${API_KEY}&refresh=${refresh}`);
-      const list = (data && Array.isArray(data.members))
-        ? data.members
-        : (data && data.data && Array.isArray(data.data.members) ? data.data.members : []);
-
+      const list = (data && Array.isArray(data.members)) ? data.members : (data && data.data && Array.isArray(data.data.members) ? data.data.members : []);
       if (list.length > 0) {
-        const nowSec = Math.floor(Date.now() / 1000);
         const normalized = list.map(m => {
           const isObj = m && typeof m === "object";
-          const seenRaw = isObj ? (m.seen || m.last_seen || 0) : 0;
-          const seenSec = Number(seenRaw) || 0;
-          const diffSec = seenSec > 0 ? Math.max(0, nowSec - seenSec) : null;
-          const isRecent = diffSec !== null && diffSec <= 900;
           return {
             name: isObj ? (m.name || m.ign || m.player || "Member") : String(m),
-            rank: isObj && m.rank ? m.rank : "",
-            igg: isObj ? (m.iggid || m.igg_id || m.iggId || m.igg || m.id || "") : "",
-            seenSec,
-            diffSec,
-            isRecent,
-            online: isObj ? m.online : undefined,
-            status: isObj ? m.status : undefined
+            rank: isObj && m.rank ? String(m.rank).replace(/^R/i, "") : "",
+            igg: isObj ? (m.iggid || m.igg_id || m.iggId || m.igg || m.id || "") : ""
           };
         });
-
         const prev = JSON.parse(localStorage.getItem(MEM_STORE_KEY) || "[]");
         if (prev.length > 0) {
           const logs = JSON.parse(localStorage.getItem(NAME_LOG_KEY) || "[]");
           const now = new Date().toLocaleTimeString("en-IN");
           const prevById = Object.fromEntries(prev.filter(x => x.igg).map(x => [String(x.igg), x.name]));
-                    const currById = Object.fromEntries(normalized.filter(x => x.igg).map(x => [String(x.igg), x.name]));
-
+          const currById = Object.fromEntries(normalized.filter(x => x.igg).map(x => [String(x.igg), x.name]));
           normalized.forEach(m => {
             const id = String(m.igg || "");
-            if (id && prevById[id] && prevById[id] !== m.name) {
-              logs.unshift({ time: now, text: `Name Change (IGG: ${id}): ${prevById[id]} → ${m.name}` });
-            } else if (id && !prevById[id]) {
-              logs.unshift({ time: now, text: `Joined: ${m.name} (IGG: ${id})` });
-            }
+            if (id && prevById[id] && prevById[id] !== m.name) logs.unshift({ time: now, text: `Name Change (IGG: ${id}): ${prevById[id]} → ${m.name}` });
+            else if (id && !prevById[id]) logs.unshift({ time: now, text: `Joined: ${m.name} (IGG: ${id})` });
           });
           prev.forEach(p => {
             const id = String(p.igg || "");
-            if (id && !currById[id]) {
-              logs.unshift({ time: now, text: `Left: ${p.name} (IGG: ${id})` });
-            }
+            if (id && !currById[id]) logs.unshift({ time: now, text: `Left: ${p.name} (IGG: ${id})` });
           });
           localStorage.setItem(NAME_LOG_KEY, JSON.stringify(logs.slice(0, 60)));
         }
         localStorage.setItem(MEM_STORE_KEY, JSON.stringify(normalized));
         renderNameChangeLog();
 
-        box.innerHTML = normalized.map(m => {
-          const rank = m.rank ? `<span class="rank-badge">R${m.rank}</span>` : "";
-          const iggTxt = m.igg ? `IGG: ${m.igg}` : "IGG: N/A";
-          let dotClass = "dot-unk";
-          let statusTxt = "Status N/A";
-
-          if (m.online === true || m.status === "online") {
-            dotClass = "dot-on"; statusTxt = "Online";
-          } else if (m.online === false || m.status === "offline") {
-            dotClass = "dot-off"; statusTxt = "Offline";
-          } else if (m.diffSec !== null) {
-            if (m.isRecent) { dotClass = "dot-on"; statusTxt = "Active recently"; }
-            else {
-              dotClass = "dot-off";
-              const mins = Math.floor(m.diffSec / 60);
-              statusTxt = mins >= 60 ? `Seen ${Math.floor(mins / 60)}h ago` : `Seen ${mins}m ago`;
-            }
-          }
-
-          const safe = m.name.replace(/'/g, "\\'");
+        const sorted = [...normalized].sort((a, b) => (parseInt(b.rank, 10) || 0) - (parseInt(a.rank, 10) || 0));
+        box.innerHTML = sorted.map(m => {
+          const rank = m.rank ? `<span class="rank-badge">R${esc(m.rank)}</span>` : "";
+          const iggVal = m.igg ? String(m.igg) : "N/A";
+          const safeName = encodeURIComponent(m.name);
+          const safeIgg = encodeURIComponent(iggVal);
           return `
             <div class="member-row">
               <div>
-                <div class="mem-name"><span class="dot ${dotClass}"></span>${m.name}${rank}</div>
-                <div class="mem-sub">${statusTxt} • ${iggTxt}</div>
+                <div class="mem-name">${esc(m.name)}${rank}</div>
+                <div class="mem-sub"><span class="igg-chip" onclick="copyIgg(decodeURIComponent('${safeIgg}'))">IGG: ${esc(iggVal)}</span></div>
               </div>
-              <button class="mini-btn" onclick="reinMember('${safe}')">Rein</button>
+              <button class="mini-btn" onclick="reinMember(decodeURIComponent('${safeName}'))">Rein</button>
             </div>`;
         }).join("");
 
         dd.innerHTML = `<option value="">-- Select guild member (${normalized.length}) --</option>` +
-          normalized.map(m => `<option value="${m.name}">${m.name}${m.igg ? ` (${m.igg})` : ""}</option>`).join("");
+          normalized.map(m => `<option value="${esc(m.name)}">${esc(m.name)}${m.igg ? ` (${esc(m.igg)})` : ""}</option>`).join("");
       } else {
-        box.innerHTML = `<div class="log-item reply">${cleanReply(data)}</div>`;
+        box.innerHTML = `<div class="log-item reply">${esc(cleanReply(data))}</div>`;
       }
-    } catch (e) {
-      box.innerHTML = `<div class="log-item err">Members load error: ${e.message}</div>`;
-    }
+    } catch (e) { box.innerHTML = `<div class="log-item err">Members load error: ${esc(e.message)}</div>`; }
   }
-  function onReinMemberPick() {
-    const v = document.getElementById("reinMemberSelect").value;
-    if (v) document.getElementById("reinTarget").value = v;
-  }
-  function reinMember(name) {
-    document.getElementById("reinTarget").value = name;
-    goRein();
-  }
+  function onReinMemberPick() { const v = document.getElementById("reinMemberSelect").value; if (v) document.getElementById("reinTarget").value = v; }
+  function reinMember(name) { document.getElementById("reinTarget").value = name; goRein(); }
 
   async function loadGuildChat() {
-    document.getElementById("chatLog").innerHTML = `<div class="log-item">Guild chat read requires a GET endpoint in bridge_server.py. You can send messages below using #gc.</div>`;
+    if (!currentAccount) return;
+    const box = document.getElementById("chatLog");
+    try {
+      const data = await apiFetch(`/api/${encodeURIComponent(currentAccount)}/chat?key=${API_KEY}`);
+      const msgs = Array.isArray(data?.messages) ? data.messages.slice(-15) : [];
+      if (msgs.length) box.innerHTML = msgs.map(m => `<div class="log-item reply"><b>${esc(m.sender || "GC")}:</b> ${esc(m.text || "")}</div>`).join("");
+      else box.innerHTML = `<div class="log-item">No cached guild chat messages yet. Use #gc below.</div>`;
+      box.scrollTop = box.scrollHeight;
+    } catch { box.innerHTML = `<div class="log-item">Send messages to Guild Chat using the box below (#gc).</div>`; }
   }
   async function sendGuildChat() {
     const inp = document.getElementById("chatInput");
     const msg = inp.value.trim(); if (!msg || isBusy) return; inp.value = "";
     const box = document.getElementById("chatLog");
-    box.innerHTML += `<div class="log-item"><b>You:</b> ${msg}</div>`;
+    box.innerHTML += `<div class="log-item"><b>You:</b> ${esc(msg)}</div>`;
     const r = await sendCmd(`#gc ${msg}`, false);
-    if (r) box.innerHTML += `<div class="log-item reply">${r}</div>`;
+    if (r) box.innerHTML += `<div class="log-item reply">${esc(r)}</div>`;
     box.scrollTop = box.scrollHeight;
+    setTimeout(loadGuildChat, 500);
   }
 
   function getMaxCap() { return Math.floor((parseInt(document.getElementById("baseMarch").value) || 200000) * (1 + boostPct / 100)); }
   function getTotalSelected() { return Object.values(troopState).reduce((a, b) => a + b, 0); }
   function setBoost(p, btn) { boostPct = p; document.querySelectorAll(".boost-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); updateMarchCap(); }
-  function updateMarchCap() {
-    document.getElementById("maxCapText").textContent = getMaxCap().toLocaleString();
-    renderTierSliders();
-  }
-  function selectTier(tier, btn) {
-    activeTier = tier;
-    document.querySelectorAll(".t-tab").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    renderTierSliders();
-  }
+  function updateMarchCap() { document.getElementById("maxCapText").textContent = getMaxCap().toLocaleString(); renderTierSliders(); }
+  function selectTier(tier, btn) { activeTier = tier; document.querySelectorAll(".t-tab").forEach(b => b.classList.remove("active")); btn.classList.add("active"); renderTierSliders(); }
   function renderTierSliders() {
-    const cap = getMaxCap();
-    const label = activeTier.toUpperCase();
+    const cap = getMaxCap(); const label = activeTier.toUpperCase();
     document.getElementById("sliderContainer").innerHTML = ["inf", "rng", "cav"].map(type => {
       const key = activeTier + type;
       const name = type === "inf" ? "Infantry" : type === "rng" ? "Ranged" : "Cavalry";
@@ -965,8 +987,8 @@
       return `
         <div class="ts-card">
           <div class="ts-head">
-            <span>${label} ${name} <small style="color:var(--muted); font-weight:600;">(${haveTxt})</small></span>
-            <span id="val_${key}" style="color:var(--gold);">${troopState[key].toLocaleString()}</span>
+            <span>${esc(label)} ${esc(name)} <small style="color:var(--muted); font-weight:600;">(${esc(haveTxt)})</small></span>
+            <span id="val_${esc(key)}" style="color:var(--gold);">${troopState[key].toLocaleString()}</span>
           </div>
           <input type="range" min="0" max="${maxVal}" step="1000" value="${Math.min(troopState[key], maxVal)}" oninput="onTroopSlide('${key}', this)" />
         </div>`;
@@ -974,8 +996,7 @@
     updateSummaryUI();
   }
   function onTroopSlide(key, el) {
-    const cap = getMaxCap();
-    const owned = ownedTroops[key];
+    const cap = getMaxCap(); const owned = ownedTroops[key];
     const maxAllowed = owned !== null ? Math.min(cap, owned) : cap;
     const num = parseInt(el.value) || 0;
     const others = getTotalSelected() - troopState[key];
